@@ -89,30 +89,77 @@
   const welcomeProgress = document.querySelector('#welcomeProgress');
   const lessonPlayer = document.querySelector('#lessonVideo');
 
+  const playerRemaining = document.querySelector('#playerRemaining');
+  let loadShown = 0;
+  let loadTarget = 0;
+  let loadReady = false;
+  let loadFrame = null;
+
+  function bufferedPercent(video) {
+    if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.buffered.length) return 0;
+    return Math.min(99, Math.round(video.buffered.end(video.buffered.length - 1) / video.duration * 100));
+  }
+
+  function renderLoad(pct) {
+    loadShown = pct;
+    playerProgress.textContent = pct + '%';
+    playerRemaining.textContent = 'المتبقي ' + (100 - pct) + '%';
+    playerProgressBar.style.width = pct + '%';
+  }
+
+  function tickLoad() {
+    const next = Math.min(loadTarget, loadShown + 2.5);
+    renderLoad(Math.round(next));
+    if (next >= 100 && loadReady) {
+      playerLoading.hidden = true;
+      loadFrame = null;
+      return;
+    }
+    loadFrame = requestAnimationFrame(tickLoad);
+  }
+
+  function startLoad(reset) {
+    if (reset) loadShown = 0;
+    loadReady = false;
+    loadTarget = Math.max(loadShown, bufferedPercent(lessonPlayer));
+    renderLoad(loadShown);
+    playerLoading.hidden = false;
+    if (loadFrame) cancelAnimationFrame(loadFrame);
+    loadFrame = requestAnimationFrame(tickLoad);
+  }
+
   function updateVideoProgress(video, percentEl, barEl) {
     if (!percentEl) return;
-    let pct = 0;
-    if (video.readyState >= 2) {
-      pct = 100;
-    } else if (Number.isFinite(video.duration) && video.duration > 0 && video.buffered.length) {
-      pct = Math.min(99, Math.round(video.buffered.end(video.buffered.length - 1) / video.duration * 100));
+    if (video === lessonPlayer) {
+      loadTarget = Math.max(loadTarget, bufferedPercent(video));
+    } else {
+      const pct = video.readyState >= 2 ? 100 : bufferedPercent(video);
+      percentEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
     }
-    percentEl.textContent = pct + '%';
-    if (barEl) barEl.style.width = pct + '%';
   }
   ['progress', 'loadedmetadata', 'loadeddata', 'durationchange', 'timeupdate'].forEach(evt => {
     lessonPlayer.addEventListener(evt, () => updateVideoProgress(lessonPlayer, playerProgress, playerProgressBar));
     welcomeVideo.addEventListener(evt, () => updateVideoProgress(welcomeVideo, welcomeProgress));
   });
 
-  lessonPlayer.addEventListener('canplay', () => { playerLoading.hidden = true; });
-  lessonPlayer.addEventListener('playing', () => { playerLoading.hidden = true; });
-  lessonPlayer.addEventListener('waiting', () => { playerLoading.hidden = false; });
-  lessonPlayer.addEventListener('error', () => { playerLoading.hidden = true; playerError.hidden = false; });
+  const markLoadReady = () => { loadReady = true; loadTarget = 100; };
+  lessonPlayer.addEventListener('canplay', markLoadReady);
+  lessonPlayer.addEventListener('playing', () => {
+    markLoadReady();
+    setTimeout(() => { if (!lessonPlayer.paused) playerLoading.hidden = true; }, 2500);
+  });
+  lessonPlayer.addEventListener('waiting', () => startLoad(false));
+  lessonPlayer.addEventListener('error', () => {
+    if (loadFrame) cancelAnimationFrame(loadFrame);
+    loadFrame = null;
+    playerLoading.hidden = true;
+    playerError.hidden = false;
+  });
   document.querySelector('#retryLesson').addEventListener('click', () => {
     playerError.hidden = true;
-    playerLoading.hidden = false;
     lessonPlayer.load();
+    startLoad(true);
     lessonPlayer.play().catch(() => {});
   });
 
@@ -181,10 +228,8 @@
         player.load();
         playerWrap.classList.add('playing');
         placeholder.hidden = true;
-        playerLoading.hidden = false;
         playerError.hidden = true;
-        playerProgress.textContent = '0%';
-        playerProgressBar.style.width = '0%';
+        startLoad(true);
         lessonList.querySelectorAll('.lesson-button').forEach(item => item.classList.toggle('active', item === button));
         player.play().catch(() => {});
       }));
@@ -205,6 +250,8 @@
   search.addEventListener('input', renderCourses);
   document.querySelector('#closeViewer').addEventListener('click', () => {
     document.querySelector('#lessonVideo').pause();
+    if (loadFrame) cancelAnimationFrame(loadFrame);
+    loadFrame = null;
     playerLoading.hidden = true;
     playerError.hidden = true;
     document.querySelector('#courseViewer').hidden = true;

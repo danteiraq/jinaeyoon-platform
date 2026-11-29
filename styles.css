@@ -77,3 +77,4 @@
 .countdown .load-percent{font-size:12px;padding:2px 7px;border-radius:7px;background:#16403b}
 .load-track{width:min(220px,72%);height:5px;border-radius:5px;background:#ffffff14;overflow:hidden}
 .load-track>span{display:block;width:0;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--mint));transition:width .2s}
+.load-remaining{color:#9fb7bf;font-size:11px;font-variant-numeric:tabular-nums}
