@@ -77,14 +77,6 @@
   const search = document.querySelector('#courseSearch');
   let activeFilter = 'all';
 
-  const lessonPlayer = document.querySelector('#lessonVideo');
-  document.querySelectorAll('[data-seek]').forEach(button => button.addEventListener('click', () => {
-    const delta = Number(button.dataset.seek);
-    if (!Number.isFinite(delta) || !Number.isFinite(lessonPlayer.duration)) return;
-    lessonPlayer.currentTime = Math.min(Math.max(lessonPlayer.currentTime + delta, 0), lessonPlayer.duration);
-    lessonPlayer.play().catch(() => {});
-  }));
-
   function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
       '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
