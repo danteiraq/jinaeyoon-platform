@@ -8,7 +8,7 @@
   const videoError = document.querySelector('#videoError');
   const countdown = document.querySelector('#countdown');
 
-  const WELCOME_SECONDS = 10;
+  const WELCOME_SECONDS = 12;
   let welcomeDone = false;
   let countdownTimer = null;
 
