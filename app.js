@@ -224,6 +224,11 @@
     document.head.appendChild(script);
   }
 
+  const topbar = document.querySelector('.topbar');
+  const updateTopbar = () => topbar.classList.toggle('scrolled', window.scrollY > 30);
+  window.addEventListener('scroll', updateTopbar, { passive: true });
+  updateTopbar();
+
   document.querySelector('#year').textContent = new Date().getFullYear();
   bindContact();
   renderCourses();

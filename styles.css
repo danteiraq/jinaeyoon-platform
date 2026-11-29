@@ -56,3 +56,15 @@
 .duration-pill{display:inline-block;padding:2px 7px;border:1px solid #ffffff12;border-radius:999px;background:#ffffff08;color:#93aeb6;font-size:10px}
 .empty-lessons{padding:22px 8px;text-align:center;color:#8ca7af;font-size:12px}
 @media(max-width:620px){.course-card{min-height:176px;padding:15px}.course-card h3{font-size:15px}.card-foot{padding-top:10px}}
+
+/* إبراز الشريط العلوي */
+.topbar{position:sticky;top:0;z-index:15;height:74px;background:linear-gradient(180deg,#0a1c2af5,#07121dea);box-shadow:0 8px 30px #0005;border-bottom:1px solid #ffffff14;backdrop-filter:blur(16px);transition:height .2s,box-shadow .2s,background .2s}
+.topbar::before{content:"";position:absolute;top:0;right:0;left:0;height:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.55}
+.topbar.scrolled{height:64px;box-shadow:0 12px 40px #0009;background:linear-gradient(180deg,#0a1c2afa,#07121df7)}
+.topbar .brand{font-size:20px}
+.topbar .brand-mark{box-shadow:0 0 0 4px #43d3bd14,0 0 24px #31c9a345}
+.nav-links{gap:8px}
+.nav-links a{padding:7px 14px;border:1px solid transparent;border-radius:10px;font-weight:600;transition:background .18s,border-color .18s,color .18s}
+.nav-links a:hover{border-color:#4ed5c342;background:#43d3bd14;color:var(--mint)}
+.topbar>.contact-link{border-color:#43d3bd70;background:linear-gradient(135deg,#123a36,#0d2b2c);box-shadow:0 6px 18px #0004;font-weight:700}
+@media(max-width:620px){.topbar{height:60px}.topbar.scrolled{height:56px}.nav-links a{padding:6px 9px}.topbar .brand{font-size:17px}}
