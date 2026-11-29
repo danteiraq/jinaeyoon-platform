@@ -90,6 +90,7 @@
   const lessonPlayer = document.querySelector('#lessonVideo');
 
   const playerRemaining = document.querySelector('#playerRemaining');
+  const playerStatus = document.querySelector('#playerStatus');
   const MIN_LOAD_MS = 700;
   let loadShown = 0;
   let loadTarget = 0;
@@ -106,6 +107,7 @@
     loadShown = pct;
     playerProgress.textContent = pct + '%';
     playerRemaining.textContent = 'المتبقي ' + (100 - pct) + '%';
+    playerStatus.textContent = pct <= 0 ? 'جاري الاتصال بالخادم…' : pct >= 100 ? 'جاهز، يبدأ الشرح…' : 'جاري تحميل المحاضرة…';
     playerProgressBar.style.width = pct + '%';
   }
 
