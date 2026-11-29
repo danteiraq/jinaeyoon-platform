@@ -10,5 +10,5 @@ window.COURSES = [
   { id:'chemistry-practical', title:'كيمياء عملي', kind:'practical', icon:'⚗️', description:'تجارب ومحاضرات الكيمياء العملية', lectures:[] },
   { id:'chemistry-theory', title:'كيمياء نظري', kind:'theory', icon:'🧪', description:'محاضرات الكيمياء النظرية', lectures:[] },
   { id:'arabic', title:'اللغة العربية', kind:'general', icon:'أ', description:'محاضرات اللغة العربية', lectures:[] },
-  { id:'math', title:'رياضيات', kind:'general', icon:'∑', description:'محاضرات الرياضيات', lectures:[] }
+  { id:'math', title:'رياضيات', kind:'general', icon:'∑', description:'محاضرات الرياضيات', lectures:[{ no:1, title:'المحاضرة_1__ الرياضيات_الأعداد_الحقيقية', video:'videos/math/lecture-01.mp4', duration:'10:44' }] }
 ];
