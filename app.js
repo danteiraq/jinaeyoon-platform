@@ -92,8 +92,10 @@
   function updateVideoProgress(video, percentEl, barEl) {
     if (!percentEl) return;
     let pct = 0;
-    if (Number.isFinite(video.duration) && video.duration > 0 && video.buffered.length) {
-      pct = Math.min(100, Math.round(video.buffered.end(video.buffered.length - 1) / video.duration * 100));
+    if (video.readyState >= 2) {
+      pct = 100;
+    } else if (Number.isFinite(video.duration) && video.duration > 0 && video.buffered.length) {
+      pct = Math.min(99, Math.round(video.buffered.end(video.buffered.length - 1) / video.duration * 100));
     }
     percentEl.textContent = pct + '%';
     if (barEl) barEl.style.width = pct + '%';
