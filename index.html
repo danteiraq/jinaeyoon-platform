@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121d">
+  <meta name="description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
+  <title>جنائيون | منصة المحاضرات</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="welcome" id="welcome" aria-label="ترحيب">
+    <div class="welcome-glow glow-one"></div><div class="welcome-glow glow-two"></div>
+    <div class="welcome-brand"><span class="brand-mark">ج</span><span>جنائيون</span></div>
+    <div class="welcome-content">
+      <p class="eyebrow">منصة المحاضرات التعليمية</p>
+      <h1>أهلاً بيكم<br><span>بمنصة جنائيون</span></h1>
+      <p class="welcome-copy">مكانكم للدراسة والمراجعة ومتابعة محاضرات الكورس الأول، مرتبة حسب المواد حتى توصل لمحاضرتك بسرعة وتدرس من مكان واحد.</p>
+      <div class="welcome-benefits"><span>✓ محاضرات مرتبة حسب المادة</span><span>✓ وصول سريع للمراجعة</span><span>✓ تتابع دراستك بمكان واحد</span></div>
+    </div>
+    <div class="welcome-bottom"><span>الكورس الأول</span><span class="welcome-dot"></span><span>نتعلم سوه</span></div>
+    <div class="welcome-video-shell">
+      <video id="welcomeVideo" autoplay playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" aria-label="فيديو الترحيب">
+        <source src="assets/welcome.mp4?v=2" type="video/mp4">متصفحك ما يدعم تشغيل الفيديو.
+      </video>
+      <div class="video-shade" aria-hidden="true"></div>
+      <div class="sound-prompt" id="soundPrompt" hidden><span>الفيديو شغّال، اضغط لتشغيل الصوت</span><button class="button button-light" id="playWelcome" type="button">تشغيل الصوت</button></div>
+      <div class="video-error" id="videoError" hidden><p>ما قدرنا نشغل فيديو الترحيب.</p><button class="button button-light" id="retryWelcome" type="button">إعادة المحاولة</button></div>
+      <div class="countdown" id="countdown" hidden aria-live="polite"><span>للانتقال للمنصة</span><strong id="countdownNumber">—</strong><span>ثانية</span></div>
+    </div>
+  </section>
+
+  <div class="site" id="site" hidden>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="جنائيون، الرئيسية"><span class="brand-mark">ج</span><span>جنائيون</span></a>
+      <nav class="nav-links" aria-label="التنقل الرئيسي"><a href="#subjects">المواد</a><a href="#about">عن المنصة</a></nav>
+      <a class="contact-link" id="developerContact" href="#contact">تواصل ويا المطور <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> الكورس الأول · محاضرات مرتبة</p>
+          <h1>دراستك تصير<br><span>أوضح وأسهل.</span></h1>
+          <p class="hero-desc">كل مواد الكورس الأول بمكان واحد. اختار المادة، وافتح المحاضرة اللي تريدها.</p>
+          <a class="button button-primary" href="#subjects">تصفّح المواد <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          <div class="shield"><svg viewBox="0 0 100 112"><path d="M50 4 90 18v31c0 27-15 47-40 59C25 96 10 76 10 49V18L50 4Z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 24c-9 0-16 7-16 16v6h-5v25h42V46h-5v-6c0-9-7-16-16-16Zm-10 22v-6a10 10 0 0 1 20 0v6H40Z" fill="currentColor"/></svg></div>
+          <span class="art-label label-top">معلومة · تركيز · إنجاز</span><span class="art-label label-bottom">محاضراتك قريبة</span>
+        </div>
+      </section>
+
+      <section class="stats-strip wrap" id="about">
+        <div class="stat"><span class="stat-icon">▣</span><div><strong>10</strong><small>مسارات دراسية</small></div></div>
+        <div class="stat"><span class="stat-icon">▶</span><div><strong>فيديو</strong><small>محاضرات حسب المادة</small></div></div>
+        <div class="stat visitor-stat"><span class="stat-icon">◉</span><div><strong id="visitorCount">—</strong><small id="visitorLabel">عدد زوار المنصة</small></div></div>
+      </section>
+
+      <section class="subjects wrap" id="subjects">
+        <div class="section-heading">
+          <div><p class="eyebrow">مكتبتك الدراسية</p><h2>مواد الكورس الأول</h2><p>اختار مادة حتى تشوف محاضراتها.</p></div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="courseSearch" type="search" placeholder="ابحث عن مادة…" aria-label="ابحث عن مادة"></label>
+        </div>
+        <div class="filters" role="group" aria-label="تصفية حسب نوع المادة">
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">الكل <span>10</span></button>
+          <button class="filter" type="button" data-filter="practical" aria-pressed="false">عملي</button>
+          <button class="filter" type="button" data-filter="theory" aria-pressed="false">نظري</button>
+          <button class="filter" type="button" data-filter="general" aria-pressed="false">مواد عامة</button>
+        </div>
+        <div class="course-grid" id="courseGrid" aria-live="polite"></div>
+        <div class="no-results" id="noResults" hidden>ما لكينا مادة بهالاسم. جرّب كلمة ثانية.</div>
+      </section>
+
+      <section class="course-viewer wrap" id="courseViewer" hidden aria-live="polite">
+        <div class="viewer-head"><div><p class="eyebrow">مكتبة المادة</p><h2 id="viewerTitle"></h2><p id="viewerDescription"></p></div><button class="close-viewer" id="closeViewer" type="button" aria-label="إغلاق المادة">×</button></div>
+        <div class="viewer-body">
+          <div class="player-wrap" id="playerWrap"><video id="lessonVideo" controls playsinline preload="metadata"></video><div class="player-placeholder" id="playerPlaceholder"><span class="play-symbol">▶</span><strong>اختار محاضرة من القائمة</strong><small>راح يشتغل الفيديو هنا</small></div></div>
+          <aside class="lesson-list-wrap"><div class="lesson-list-heading"><h3>المحاضرات</h3><span id="lessonCount">0</span></div><div class="lesson-list" id="lessonList"></div></aside>
+        </div>
+      </section>
+
+      <section class="upload-note wrap"><div class="upload-icon" aria-hidden="true">＋</div><div><h3>المحاضرات تنضاف حسب المادة</h3><p>لما ترفع فيديو جديد، ضيفه بمجلد المادة وحدّث قائمة المحاضرات بملف البيانات. تعليمات الإضافة موجودة بملف README.</p></div></section>
+    </main>
+    <footer class="footer" id="contact"><div class="wrap footer-inner">
+      <div><a class="brand footer-brand" href="#top"><span class="brand-mark">ج</span><span>جنائيون</span></a><p>منصة تعليمية لطلاب الكورس الأول.</p></div>
+      <div class="footer-contact"><span>تواصل ويا مطور الموقع</span><a class="contact-link contact-footer" id="footerContact" href="#contact">تواصل على تليگرام <span aria-hidden="true">↗</span></a></div>
+      <div class="copyright">حقوق التطوير محفوظة<br><span id="developerCredit">مطور المنصة</span> · <span id="year"></span><br><a href="admin.html">إدارة المحاضرات</a></div>
+    </div></footer>
+  </div>
+  <script src="config.js"></script><script src="data/courses.js"></script><script src="app.js?v=3"></script>
+</body>
+</html>
