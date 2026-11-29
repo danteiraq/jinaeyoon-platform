@@ -110,7 +110,7 @@
       <button class="course-card" type="button" data-course="${escapeHTML(course.id)}" data-kind="${escapeHTML(course.kind)}">
         <span class="card-top"><span class="card-icon-box"><span class="course-icon">${escapeHTML(course.icon)}</span></span><span class="course-type">${label}</span></span>
         <h3>${escapeHTML(course.title)}</h3><p>${escapeHTML(course.description)}</p>
-        <span class="card-foot"><span class="card-count">${total} محاضرة</span><span class="card-arrow" aria-hidden="true">↙</span></span>
+        <span class="card-foot"><span class="card-count">${total ? `${total} محاضرة` : 'لا محاضرات'}</span><span class="card-arrow" aria-hidden="true">↙</span></span>
       </button>`;
     }).join('');
     noResults.hidden = found.length > 0;
