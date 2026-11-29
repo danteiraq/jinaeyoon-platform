@@ -7,7 +7,7 @@
   const soundPrompt = document.querySelector('#soundPrompt');
   const videoError = document.querySelector('#videoError');
   const countdown = document.querySelector('#countdown');
-  let lastWelcomeTime = 0;
+  const skipWelcome = document.querySelector('#skipWelcome');
 
   function enterPlatform() {
     welcome.hidden = true;
@@ -25,14 +25,12 @@
   }
 
   welcomeVideo.addEventListener('loadedmetadata', updateCountdown);
-  welcomeVideo.addEventListener('timeupdate', () => {
-    if (!welcomeVideo.seeking) lastWelcomeTime = welcomeVideo.currentTime;
-    updateCountdown();
-  });
-  welcomeVideo.addEventListener('seeking', () => {
-    if (welcomeVideo.currentTime > lastWelcomeTime + 1) welcomeVideo.currentTime = lastWelcomeTime;
-  });
+  welcomeVideo.addEventListener('timeupdate', updateCountdown);
   welcomeVideo.addEventListener('ended', enterPlatform);
+  skipWelcome.addEventListener('click', () => {
+    welcomeVideo.pause();
+    enterPlatform();
+  });
   welcomeVideo.addEventListener('error', () => { videoError.hidden = false; });
   document.querySelector('#retryWelcome').addEventListener('click', () => {
     videoError.hidden = true;

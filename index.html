@@ -7,7 +7,7 @@
   <meta name="description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
   <title>جنائيون | منصة المحاضرات</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <section class="welcome" id="welcome" aria-label="ترحيب">
@@ -22,13 +22,14 @@
     <div class="welcome-bottom"><span>الكورس الأول</span><span class="welcome-dot"></span><span>نتعلم سوه</span></div>
     <div class="welcome-video-shell">
       <video id="welcomeVideo" autoplay playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" aria-label="فيديو الترحيب">
-        <source src="assets/welcome.mp4?v=2" type="video/mp4">متصفحك ما يدعم تشغيل الفيديو.
+        <source src="assets/welcome.mp4?v=3" type="video/mp4">متصفحك ما يدعم تشغيل الفيديو.
       </video>
       <div class="video-shade" aria-hidden="true"></div>
       <div class="sound-prompt" id="soundPrompt" hidden><span>الفيديو شغّال، اضغط لتشغيل الصوت</span><button class="button button-light" id="playWelcome" type="button">تشغيل الصوت</button></div>
       <div class="video-error" id="videoError" hidden><p>ما قدرنا نشغل فيديو الترحيب.</p><button class="button button-light" id="retryWelcome" type="button">إعادة المحاولة</button></div>
       <div class="countdown" id="countdown" hidden aria-live="polite"><span>للانتقال للمنصة</span><strong id="countdownNumber">—</strong><span>ثانية</span></div>
     </div>
+    <button class="skip-welcome" id="skipWelcome" type="button">تخطي الترحيب ←</button>
   </section>
 
   <div class="site" id="site" hidden>
@@ -90,6 +91,6 @@
       <div class="copyright">حقوق التطوير محفوظة<br><span id="developerCredit">مطور المنصة</span> · <span id="year"></span><br><a href="admin.html">إدارة المحاضرات</a></div>
     </div></footer>
   </div>
-  <script src="config.js"></script><script src="data/courses.js"></script><script src="app.js?v=3"></script>
+  <script src="config.js"></script><script src="data/courses.js"></script><script src="app.js?v=4"></script>
 </body>
 </html>
