@@ -133,7 +133,7 @@
     playerWrap.classList.remove('playing');
     placeholder.hidden = false;
     if (!lectures.length) {
-      lessonList.innerHTML = '<div class="empty-lessons">بعد ما مضافات محاضرات لهالمادة.<br>ضيف ملفات الفيديو داخل مجلدها، وسجّل عنوانها بملف البيانات.</div>';
+      lessonList.innerHTML = '<div class="empty-lessons">ماكو محاضرات بهالمادة حالياً.</div>';
     } else {
       lessonList.innerHTML = lectures.map((lesson, index) => `
         <button class="lesson-button" type="button" data-lesson="${index}">
