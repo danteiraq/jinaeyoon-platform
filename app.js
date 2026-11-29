@@ -103,11 +103,16 @@
       const textMatch = (course.title + ' ' + course.description).toLocaleLowerCase('ar').includes(q);
       return kindMatch && textMatch;
     });
-    grid.innerHTML = found.map(course => `
-      <button class="course-card" type="button" data-course="${escapeHTML(course.id)}">
-        <span class="card-top"><span class="course-icon">${escapeHTML(course.icon)}</span><span class="course-type">${course.kind === 'practical' ? 'عملي' : course.kind === 'theory' ? 'نظري' : 'مادة عامة'}</span></span>
-        <h3>${escapeHTML(course.title)}</h3><p>${escapeHTML(course.description)}</p><span class="card-arrow" aria-hidden="true">↙</span>
-      </button>`).join('');
+    grid.innerHTML = found.map(course => {
+      const total = Array.isArray(course.lectures) ? course.lectures.length : 0;
+      const label = course.kind === 'practical' ? 'عملي' : course.kind === 'theory' ? 'نظري' : 'مادة عامة';
+      return `
+      <button class="course-card" type="button" data-course="${escapeHTML(course.id)}" data-kind="${escapeHTML(course.kind)}">
+        <span class="card-top"><span class="card-icon-box"><span class="course-icon">${escapeHTML(course.icon)}</span></span><span class="course-type">${label}</span></span>
+        <h3>${escapeHTML(course.title)}</h3><p>${escapeHTML(course.description)}</p>
+        <span class="card-foot"><span class="card-count">${total} محاضرة</span><span class="card-arrow" aria-hidden="true">↙</span></span>
+      </button>`;
+    }).join('');
     noResults.hidden = found.length > 0;
     grid.querySelectorAll('[data-course]').forEach(button => button.addEventListener('click', () => openCourse(button.dataset.course)));
   }
@@ -137,7 +142,7 @@
     } else {
       lessonList.innerHTML = lectures.map((lesson, index) => `
         <button class="lesson-button" type="button" data-lesson="${index}">
-          <span class="lesson-play">▶</span><span><span class="lesson-name">${lesson.no != null ? `<span class="lesson-no">${escapeHTML(String(lesson.no))}</span> ` : ''}${escapeHTML(lesson.title || `محاضرة ${index + 1}`)}</span><span class="lesson-meta">${escapeHTML(lesson.duration || 'فيديو')}</span></span>
+          <span class="lesson-play">▶</span><span><span class="lesson-name">${lesson.no != null ? `<span class="lesson-no">${escapeHTML(String(lesson.no))}</span> ` : ''}${escapeHTML(lesson.title || `محاضرة ${index + 1}`)}</span><span class="lesson-meta"><span class="duration-pill">${escapeHTML(lesson.duration || 'فيديو')}</span></span></span>
         </button>`).join('');
       lessonList.querySelectorAll('[data-lesson]').forEach(button => button.addEventListener('click', () => {
         const lesson = lectures[Number(button.dataset.lesson)];

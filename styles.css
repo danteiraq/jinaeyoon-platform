@@ -15,3 +15,44 @@
 .countdown{inset:auto auto 72px 50%;transform:translateX(-50%);width:max-content;min-width:200px;flex-direction:row;gap:9px;padding:10px 15px;border:1px solid #8ce4d18c;border-radius:13px;background:#07151ddd;backdrop-filter:blur(10px);box-shadow:0 10px 30px #0008;font-size:12px}.countdown strong{display:inline-grid;place-items:center;width:auto;min-width:28px;height:auto;padding:2px 7px;border:0;border-radius:7px;background:#16403b;color:#c4ffec;font-size:15px}.countdown span{color:#d9efeb}@media(max-width:620px){.countdown{bottom:60px;min-width:185px;padding:8px 12px}}
 .welcome-video-shell video{pointer-events:none}
 .lesson-no{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:6px;background:#16403b;color:#c4ffec;font-size:11px;font-weight:800}
+
+/* تحسينات عرض المواد والمحاضرات */
+.subjects .section-heading h2{position:relative;display:inline-block;padding-bottom:9px}
+.subjects .section-heading h2::after{content:"";position:absolute;bottom:0;right:0;width:52px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--mint))}
+.course-card{padding:18px;min-height:190px;border-color:#ffffff14;background:linear-gradient(150deg,#112634,#0a1823 65%);box-shadow:0 10px 30px #0002;overflow:hidden}
+.course-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--card-accent,var(--teal));opacity:.78}
+.course-card[data-kind=practical]{--card-accent:#43d3bd;--card-soft:#16403b}
+.course-card[data-kind=theory]{--card-accent:#e7bf6f;--card-soft:#3b3220}
+.course-card[data-kind=general]{--card-accent:#7bb8ef;--card-soft:#183247}
+.card-icon-box{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--card-soft,#163a39);box-shadow:inset 0 0 0 1px #ffffff10}
+.course-icon{width:auto;height:auto;background:transparent;color:var(--card-accent,var(--mint));font-size:22px}
+.course-type{color:var(--card-accent,var(--muted));font-size:10px;font-weight:700}
+.course-card h3{margin:17px 0 4px;font-size:17px}
+.course-card p{line-height:1.6}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px}
+.card-count{padding:4px 9px;border:1px solid #ffffff17;border-radius:999px;background:#ffffff08;color:#9fb7bf;font-size:10px}
+.card-arrow{position:static;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:var(--card-soft,#163a39);color:var(--card-accent,var(--teal));font-size:15px;transition:transform .18s}
+.course-card:hover .card-arrow{transform:translate(-3px,3px)}
+.course-grid>.course-card{animation:cardIn .45s ease both}
+.course-grid>.course-card:nth-child(2){animation-delay:.05s}
+.course-grid>.course-card:nth-child(3){animation-delay:.1s}
+.course-grid>.course-card:nth-child(4){animation-delay:.15s}
+.course-grid>.course-card:nth-child(5){animation-delay:.2s}
+.course-grid>.course-card:nth-child(6){animation-delay:.25s}
+.course-grid>.course-card:nth-child(7){animation-delay:.3s}
+.course-grid>.course-card:nth-child(8){animation-delay:.35s}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.course-viewer{border-color:#ffffff17;background:linear-gradient(160deg,#0e2130,#091620);box-shadow:var(--shadow),inset 0 0 0 1px #ffffff06}
+.viewer-head{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.viewer-head h2{color:var(--mint)}
+.player-wrap{border-color:#ffffff17;box-shadow:0 14px 40px #0004}
+.player-placeholder .play-symbol{box-shadow:0 0 0 8px #43d3bd12,0 0 30px #43d3bd30}
+.lesson-list-wrap{background:linear-gradient(160deg,#102330,#0b1a25)}
+.lesson-button{position:relative;padding:11px 12px;border-color:#ffffff0d;background:#0f2230;line-height:1.5}
+.lesson-button::before{content:"";position:absolute;right:0;top:20%;bottom:20%;width:3px;border-radius:3px;background:var(--teal);transform:scaleY(0);transition:transform .18s}
+.lesson-button.active::before{transform:scaleY(1)}
+.lesson-button.active{background:#12332f;border-color:#4ed5c35c;box-shadow:0 6px 20px #0003}
+.lesson-play{background:#173a3a}
+.duration-pill{display:inline-block;padding:2px 7px;border:1px solid #ffffff12;border-radius:999px;background:#ffffff08;color:#93aeb6;font-size:10px}
+.empty-lessons{padding:22px 8px;text-align:center;color:#8ca7af;font-size:12px}
+@media(max-width:620px){.course-card{min-height:176px;padding:15px}.course-card h3{font-size:15px}.card-foot{padding-top:10px}}
