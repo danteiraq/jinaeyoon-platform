@@ -85,6 +85,20 @@
     }
   })();
 
+  const playerLoading = document.querySelector('#playerLoading');
+  const playerError = document.querySelector('#playerError');
+  const lessonPlayer = document.querySelector('#lessonVideo');
+  lessonPlayer.addEventListener('canplay', () => { playerLoading.hidden = true; });
+  lessonPlayer.addEventListener('playing', () => { playerLoading.hidden = true; });
+  lessonPlayer.addEventListener('waiting', () => { playerLoading.hidden = false; });
+  lessonPlayer.addEventListener('error', () => { playerLoading.hidden = true; playerError.hidden = false; });
+  document.querySelector('#retryLesson').addEventListener('click', () => {
+    playerError.hidden = true;
+    playerLoading.hidden = false;
+    lessonPlayer.load();
+    lessonPlayer.play().catch(() => {});
+  });
+
   const grid = document.querySelector('#courseGrid');
   const noResults = document.querySelector('#noResults');
   const search = document.querySelector('#courseSearch');
@@ -150,6 +164,8 @@
         player.load();
         playerWrap.classList.add('playing');
         placeholder.hidden = true;
+        playerLoading.hidden = false;
+        playerError.hidden = true;
         lessonList.querySelectorAll('.lesson-button').forEach(item => item.classList.toggle('active', item === button));
         player.play().catch(() => {});
       }));
@@ -170,6 +186,8 @@
   search.addEventListener('input', renderCourses);
   document.querySelector('#closeViewer').addEventListener('click', () => {
     document.querySelector('#lessonVideo').pause();
+    playerLoading.hidden = true;
+    playerError.hidden = true;
     document.querySelector('#courseViewer').hidden = true;
   });
 
