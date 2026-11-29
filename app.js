@@ -8,7 +8,15 @@
   const videoError = document.querySelector('#videoError');
   const countdown = document.querySelector('#countdown');
 
+  const WELCOME_SECONDS = 10;
+  let welcomeDone = false;
+  let countdownTimer = null;
+
   function enterPlatform() {
+    if (welcomeDone) return;
+    welcomeDone = true;
+    clearInterval(countdownTimer);
+    welcomeVideo.pause();
     welcome.hidden = true;
     site.hidden = false;
     document.body.style.overflow = '';
@@ -16,15 +24,20 @@
     startVisitorCounter();
   }
 
-  function updateCountdown() {
-    if (!Number.isFinite(welcomeVideo.duration)) return;
-    const remaining = Math.max(0, welcomeVideo.duration - welcomeVideo.currentTime);
+  // العدّاد بالوقت الحقيقي مستقل عن الفيديو، فما يتجمد إذا صار تقطيع أو تأخير تحميل.
+  function startCountdown() {
+    const endAt = Date.now() + WELCOME_SECONDS * 1000;
+    const number = document.querySelector('#countdownNumber');
+    number.textContent = String(WELCOME_SECONDS);
     countdown.hidden = false;
-    document.querySelector('#countdownNumber').textContent = Math.ceil(remaining);
+    countdownTimer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      number.textContent = String(remaining);
+      if (remaining === 0) enterPlatform();
+    }, 200);
   }
+  startCountdown();
 
-  welcomeVideo.addEventListener('loadedmetadata', updateCountdown);
-  welcomeVideo.addEventListener('timeupdate', updateCountdown);
   welcomeVideo.addEventListener('ended', enterPlatform);
   welcomeVideo.addEventListener('error', () => { videoError.hidden = false; });
   document.querySelector('#retryWelcome').addEventListener('click', () => {
