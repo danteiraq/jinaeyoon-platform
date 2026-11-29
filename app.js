@@ -90,10 +90,12 @@
   const lessonPlayer = document.querySelector('#lessonVideo');
 
   const playerRemaining = document.querySelector('#playerRemaining');
+  const MIN_LOAD_MS = 700;
   let loadShown = 0;
   let loadTarget = 0;
   let loadReady = false;
   let loadFrame = null;
+  let loadLast = 0;
 
   function bufferedPercent(video) {
     if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.buffered.length) return 0;
@@ -108,7 +110,10 @@
   }
 
   function tickLoad() {
-    const next = Math.min(loadTarget, loadShown + 2.5);
+    const now = Date.now();
+    const step = Math.min(100, (now - loadLast) / MIN_LOAD_MS * 100);
+    loadLast = now;
+    const next = Math.min(loadTarget, loadShown + step);
     renderLoad(Math.round(next));
     if (next >= 100 && loadReady) {
       playerLoading.hidden = true;
@@ -122,6 +127,7 @@
     if (reset) loadShown = 0;
     loadReady = false;
     loadTarget = Math.max(loadShown, bufferedPercent(lessonPlayer));
+    loadLast = Date.now();
     renderLoad(loadShown);
     playerLoading.hidden = false;
     if (loadFrame) cancelAnimationFrame(loadFrame);
@@ -147,9 +153,18 @@
   lessonPlayer.addEventListener('canplay', markLoadReady);
   lessonPlayer.addEventListener('playing', () => {
     markLoadReady();
-    setTimeout(() => { if (!lessonPlayer.paused) playerLoading.hidden = true; }, 2500);
+    setTimeout(() => { if (!lessonPlayer.paused) playerLoading.hidden = true; }, 4000);
   });
-  lessonPlayer.addEventListener('waiting', () => startLoad(false));
+  lessonPlayer.addEventListener('waiting', () => {
+    if (playerLoading.hidden) {
+      loadReady = false;
+      loadTarget = Math.max(loadShown, bufferedPercent(lessonPlayer));
+      loadLast = Date.now();
+      renderLoad(loadShown);
+      playerLoading.hidden = false;
+      if (!loadFrame) loadFrame = requestAnimationFrame(tickLoad);
+    }
+  });
   lessonPlayer.addEventListener('error', () => {
     if (loadFrame) cancelAnimationFrame(loadFrame);
     loadFrame = null;
