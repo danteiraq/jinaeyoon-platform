@@ -1,7 +1,7 @@
 // ضيف المحاضرات هنا. كل فيديو يضاف إلى مجلد videos الخاص بالمادة.
 // مثال: { title: 'المحاضرة الأولى', video: 'videos/bio-practical/lecture-01.mp4', duration: '18 دقيقة' }
 window.COURSES = [
-  { id:'bio-practical', title:'بايو عملي', kind:'practical', icon:'🧬', description:'محاضرات وتطبيقات البايو العملي', lectures:[{ title:'علم الأحياء العملي — المحاضرة 2', video:'videos/bio-practical/lecture-02.mp4', duration:'14:33' }] },
+  { id:'bio-practical', title:'بايو عملي', kind:'practical', icon:'🧬', description:'محاضرات وتطبيقات البايو العملي', lectures:[{ no:2, title:'علم الأحياء العملي — المحاضرة 2', video:'videos/bio-practical/lecture-02.mp4', duration:'14:33' }] },
   { id:'bio-theory', title:'بايو نظري', kind:'theory', icon:'🧬', description:'محاضرات البايو النظري', lectures:[] },
   { id:'computer-practical', title:'حاسوب عملي', kind:'practical', icon:'⌨️', description:'تطبيقات ومهارات الحاسوب العملية', lectures:[] },
   { id:'computer-theory', title:'حاسوب نظري + الكتاب', kind:'theory', icon:'📘', description:'المحاضرات النظرية ومواد الكتاب', lectures:[] },

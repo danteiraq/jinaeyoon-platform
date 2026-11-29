@@ -115,7 +115,9 @@
     const player = document.querySelector('#lessonVideo');
     const playerWrap = document.querySelector('#playerWrap');
     const placeholder = document.querySelector('#playerPlaceholder');
-    const lectures = Array.isArray(course.lectures) ? course.lectures : [];
+    const lectures = (Array.isArray(course.lectures) ? course.lectures : [])
+      .map((lesson, index) => ({ ...lesson, _order: Number.isFinite(Number(lesson.no)) ? Number(lesson.no) : index + 1 }))
+      .sort((a, b) => a._order - b._order);
     lessonCount.textContent = lectures.length;
     player.pause();
     player.removeAttribute('src');
@@ -127,7 +129,7 @@
     } else {
       lessonList.innerHTML = lectures.map((lesson, index) => `
         <button class="lesson-button" type="button" data-lesson="${index}">
-          <span class="lesson-play">▶</span><span><span class="lesson-name">${escapeHTML(lesson.title || `محاضرة ${index + 1}`)}</span><span class="lesson-meta">${escapeHTML(lesson.duration || 'فيديو')}</span></span>
+          <span class="lesson-play">▶</span><span><span class="lesson-name">${lesson.no != null ? `<span class="lesson-no">${escapeHTML(String(lesson.no))}</span> ` : ''}${escapeHTML(lesson.title || `محاضرة ${index + 1}`)}</span><span class="lesson-meta">${escapeHTML(lesson.duration || 'فيديو')}</span></span>
         </button>`).join('');
       lessonList.querySelectorAll('[data-lesson]').forEach(button => button.addEventListener('click', () => {
         const lesson = lectures[Number(button.dataset.lesson)];
