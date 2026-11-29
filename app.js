@@ -11,6 +11,7 @@
   const WELCOME_SECONDS = 12;
   let welcomeDone = false;
   let countdownTimer = null;
+  let countdownStarted = false;
 
   function enterPlatform() {
     if (welcomeDone) return;
@@ -24,8 +25,10 @@
     startVisitorCounter();
   }
 
-  // العدّاد بالوقت الحقيقي مستقل عن الفيديو، فما يتجمد إذا صار تقطيع أو تأخير تحميل.
+  // العدّاد يبدأ مع أول إطار فعلي حتى ما ينقطع الفيديو قبل نهايته.
   function startCountdown() {
+    if (countdownStarted || welcomeDone) return;
+    countdownStarted = true;
     const endAt = Date.now() + WELCOME_SECONDS * 1000;
     const number = document.querySelector('#countdownNumber');
     number.textContent = String(WELCOME_SECONDS);
@@ -36,7 +39,10 @@
       if (remaining === 0) enterPlatform();
     }, 200);
   }
-  startCountdown();
+  welcomeVideo.addEventListener('playing', startCountdown, { once: true });
+  welcomeVideo.addEventListener('loadeddata', startCountdown, { once: true });
+  setTimeout(startCountdown, 2000);
+  setTimeout(enterPlatform, (WELCOME_SECONDS + 5) * 1000);
 
   welcomeVideo.addEventListener('ended', enterPlatform);
   welcomeVideo.addEventListener('error', () => { videoError.hidden = false; });
@@ -44,13 +50,9 @@
     videoError.hidden = true;
     welcomeVideo.currentTime = 0;
     welcomeVideo.load();
-    welcomeVideo.muted = false;
+    welcomeVideo.muted = true;
     welcomeVideo.volume = 1;
-    welcomeVideo.play().catch(async () => {
-      welcomeVideo.muted = true;
-      try { await welcomeVideo.play(); soundPrompt.hidden = false; }
-      catch (_) { videoError.hidden = false; }
-    });
+    welcomeVideo.play().then(() => { soundPrompt.hidden = false; }).catch(() => { videoError.hidden = false; });
   });
   welcome.addEventListener('contextmenu', event => event.preventDefault());
   document.addEventListener('keydown', event => {
@@ -68,20 +70,15 @@
       soundPrompt.querySelector('span').textContent = 'ما تفعل الصوت؛ تحقق من صوت الجهاز والمتصفح.';
     }
   });
-  // الترحيب يشتغل عند كل زيارة؛ الصوت يحاول أولاً، والفيديو يكمل بصمت إذا رفض المتصفح الصوت التلقائي.
+  // نبدأ صامتاً مباشرة حتى ما يوقف المتصفح التشغيل ثم يعيده (هذا كان يسبب القطع).
   (async () => {
+    welcomeVideo.muted = true;
+    welcomeVideo.volume = 1;
     try {
-      welcomeVideo.muted = false;
-      welcomeVideo.volume = 1;
       await welcomeVideo.play();
+      soundPrompt.hidden = false;
     } catch (_) {
-      welcomeVideo.muted = true;
-      try {
-        await welcomeVideo.play();
-        soundPrompt.hidden = false;
-      } catch (_) {
-        videoError.hidden = false;
-      }
+      videoError.hidden = false;
     }
   })();
 
