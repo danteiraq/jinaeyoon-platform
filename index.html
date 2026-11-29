@@ -7,7 +7,7 @@
   <meta name="description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
   <title>جنائيون | منصة المحاضرات</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <section class="welcome" id="welcome" aria-label="ترحيب">
@@ -77,7 +77,7 @@
       <section class="course-viewer wrap" id="courseViewer" hidden aria-live="polite">
         <div class="viewer-head"><div><p class="eyebrow">مكتبة المادة</p><h2 id="viewerTitle"></h2><p id="viewerDescription"></p></div><button class="close-viewer" id="closeViewer" type="button" aria-label="إغلاق المادة">×</button></div>
         <div class="viewer-body">
-          <div class="player-wrap" id="playerWrap"><video id="lessonVideo" controls playsinline preload="metadata"></video><div class="player-placeholder" id="playerPlaceholder"><span class="play-symbol">▶</span><strong>اختار محاضرة من القائمة</strong><small>راح يشتغل الفيديو هنا</small></div></div>
+          <div class="player-wrap" id="playerWrap"><video id="lessonVideo" controls playsinline preload="metadata"></video><div class="player-placeholder" id="playerPlaceholder"><span class="play-symbol">▶</span><strong>اختار محاضرة من القائمة</strong><small>راح يشتغل الفيديو هنا</small></div><div class="seek-controls" aria-label="تحكم بالفيديو"><button type="button" data-seek="-5" aria-label="رجوع 5 ثواني">↺ 5ث</button><button type="button" data-seek="5" aria-label="تقديم 5 ثواني">5ث ↻</button></div></div>
           <aside class="lesson-list-wrap"><div class="lesson-list-heading"><h3>المحاضرات</h3><span id="lessonCount">0</span></div><div class="lesson-list" id="lessonList"></div></aside>
         </div>
       </section>
@@ -90,6 +90,6 @@
       <div class="copyright">حقوق التطوير محفوظة<br><span id="developerCredit">مطور المنصة</span> · <span id="year"></span><br><a href="admin.html">إدارة المحاضرات</a></div>
     </div></footer>
   </div>
-  <script src="config.js"></script><script src="data/courses.js?v=3"></script><script src="app.js?v=6"></script>
+  <script src="config.js"></script><script src="data/courses.js?v=3"></script><script src="app.js?v=7"></script>
 </body>
 </html>
