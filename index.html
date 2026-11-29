@@ -7,7 +7,7 @@
   <meta name="description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
   <title>جنائيون | منصة المحاضرات</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <section class="welcome" id="welcome" aria-label="ترحيب">
@@ -27,7 +27,7 @@
       <div class="video-shade" aria-hidden="true"></div>
       <div class="sound-prompt" id="soundPrompt" hidden><span>الفيديو شغّال، اضغط لتشغيل الصوت</span><button class="button button-light" id="playWelcome" type="button">تشغيل الصوت</button></div>
       <div class="video-error" id="videoError" hidden><p>ما قدرنا نشغل فيديو الترحيب.</p><button class="button button-light" id="retryWelcome" type="button">إعادة المحاولة</button></div>
-      <div class="countdown" id="countdown" hidden aria-live="polite"><span>للانتقال للمنصة</span><strong id="countdownNumber">—</strong><span>ثانية</span></div>
+      <div class="countdown" id="countdown" hidden aria-live="polite"><span>للانتقال للمنصة</span><strong id="countdownNumber">—</strong><span>ثانية</span><span class="load-percent" id="welcomeProgress">0%</span></div>
     </div>
   </section>
 
@@ -77,7 +77,7 @@
       <section class="course-viewer wrap" id="courseViewer" hidden aria-live="polite">
         <div class="viewer-head"><div><p class="eyebrow">مكتبة المادة</p><h2 id="viewerTitle"></h2><p id="viewerDescription"></p></div><button class="close-viewer" id="closeViewer" type="button" aria-label="إغلاق المادة">×</button></div>
         <div class="viewer-body">
-          <div class="player-wrap" id="playerWrap"><video id="lessonVideo" controls playsinline preload="metadata"></video><div class="player-placeholder" id="playerPlaceholder"><span class="play-symbol">▶</span><strong>اختار محاضرة من القائمة</strong><small>راح يشتغل الفيديو هنا</small></div><div class="player-loading" id="playerLoading" hidden><span class="spinner"></span><span>جاري تحميل المحاضرة…</span></div><div class="player-error" id="playerError" hidden><span>ما قدرنا نشغل المحاضرة.</span><button type="button" class="button button-light" id="retryLesson">إعادة المحاولة</button></div></div>
+          <div class="player-wrap" id="playerWrap"><video id="lessonVideo" controls playsinline preload="metadata"></video><div class="player-placeholder" id="playerPlaceholder"><span class="play-symbol">▶</span><strong>اختار محاضرة من القائمة</strong><small>راح يشتغل الفيديو هنا</small></div><div class="player-loading" id="playerLoading" hidden><span class="spinner"></span><span>جاري تحميل المحاضرة…</span><span class="load-percent" id="playerProgress">0%</span><span class="load-track"><span id="playerProgressBar"></span></span></div><div class="player-error" id="playerError" hidden><span>ما قدرنا نشغل المحاضرة.</span><button type="button" class="button button-light" id="retryLesson">إعادة المحاولة</button></div></div>
           <aside class="lesson-list-wrap"><div class="lesson-list-heading"><h3>المحاضرات</h3><span id="lessonCount">0</span></div><div class="lesson-list" id="lessonList"></div></aside>
         </div>
       </section>
@@ -89,6 +89,6 @@
       <div class="copyright">حقوق التطوير محفوظة<br><span id="developerCredit">مطور المنصة</span> · <span id="year"></span></div>
     </div></footer>
   </div>
-  <script src="config.js?v=4"></script><script src="data/courses.js?v=6"></script><script src="app.js?v=17"></script>
+  <script src="config.js?v=4"></script><script src="data/courses.js?v=6"></script><script src="app.js?v=18"></script>
 </body>
 </html>
