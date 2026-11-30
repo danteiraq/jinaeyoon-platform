@@ -5,10 +5,10 @@ window.COURSES = [
   { id:'bio-theory', title:'بايو نظري', kind:'theory', icon:'🧬', description:'محاضرات البايو النظري', lectures:[] },
   { id:'computer-practical', title:'حاسوب عملي', kind:'practical', icon:'⌨️', description:'تطبيقات ومهارات الحاسوب العملية', lectures:[] },
   { id:'computer-theory', title:'حاسوب نظري + الكتاب', kind:'theory', icon:'📘', description:'المحاضرات النظرية ومواد الكتاب', lectures:[] },
-  { id:'forensics-practical', title:'أدلة جنائية عملي', kind:'practical', icon:'🔬', description:'تطبيقات ومفاهيم الأدلة الجنائية', lectures:[] },
+  { id:'forensics-practical', title:'أدلة جنائية عملي', kind:'practical', icon:'🔬', description:'تطبيقات ومفاهيم الأدلة الجنائية', lectures:[{ no:2, title:'أدلة جنائية عملي — المحاضرة 2', video:'videos/forensics-practical/lecture-02.mp4?v=3', duration:'3:59' }] },
   { id:'forensics-theory', title:'أدلة جنائية نظري', kind:'theory', icon:'⚖️', description:'محاضرات الأدلة الجنائية النظرية', lectures:[{ no:1, title:'ادلة جنائي نضري محاضرة الاولة', video:'videos/forensics-theory/lecture-01.mp4?v=2', duration:'8:05' }] },
   { id:'chemistry-practical', title:'كيمياء عملي', kind:'practical', icon:'⚗️', description:'تجارب ومحاضرات الكيمياء العملية', lectures:[] },
-  { id:'chemistry-theory', title:'كيمياء نظري', kind:'theory', icon:'🧪', description:'محاضرات الكيمياء النظرية', lectures:[] },
+  { id:'chemistry-theory', title:'كيمياء نظري', kind:'theory', icon:'🧪', description:'محاضرات الكيمياء النظرية', lectures:[{ no:1, title:'كيمياء نظري — المحاضرة 1', video:'videos/chemistry-theory/lecture-01.mp4?v=3', duration:'12:41' }] },
   { id:'arabic', title:'اللغة العربية', kind:'general', icon:'أ', description:'محاضرات اللغة العربية', lectures:[] },
   { id:'math', title:'رياضيات', kind:'general', icon:'∑', description:'محاضرات الرياضيات', lectures:[{ no:1, title:'المحاضرة_1__ الرياضيات_الأعداد_الحقيقية', video:'videos/math/lecture-01.mp4?v=2', duration:'10:44' }] }
 ];
