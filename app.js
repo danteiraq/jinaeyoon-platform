@@ -1,96 +1,218 @@
 (() => {
   const config = window.SITE_CONFIG || {};
   const courses = window.COURSES || [];
-  const welcome = document.querySelector('#welcome');
-  const site = document.querySelector('#site');
-  const welcomeVideo = document.querySelector('#welcomeVideo');
-  const soundPrompt = document.querySelector('#soundPrompt');
-  const videoError = document.querySelector('#videoError');
-  const countdown = document.querySelector('#countdown');
 
+  const STORAGE = {
+    theme: 'jinaeyoon_theme',
+    accent: 'jinaeyoon_accent',
+    welcomeSeen: 'jinaeyoon_welcome_seen',
+    watched: 'jinaeyoon_watched'
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  const welcome = $('#welcome');
+  const site = $('#site');
+  const welcomeVideo = $('#welcomeVideo');
+  const soundPrompt = $('#soundPrompt');
+  const videoError = $('#videoError');
+  const countdown = $('#countdown');
+  const countdownNumber = $('#countdownNumber');
+  const skipWelcomeBtn = $('#skipWelcome');
+  const topbar = $('#topbar');
+
+  /* -------------------- Theme -------------------- */
+  function applyTheme(theme, persist) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme-mode', t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#F8FAFC' : '#060E17');
+    const btn = $('#themeToggle');
+    if (btn) btn.setAttribute('aria-pressed', String(t === 'light'));
+    if (persist) window.localStorage.setItem(STORAGE.theme, t);
+  }
+  function applyAccent(accent, persist) {
+    const a = accent === 'official' ? 'official' : 'lab';
+    document.documentElement.setAttribute('data-theme', a);
+    const btn = $('#accentToggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(a === 'official'));
+      btn.title = a === 'official' ? 'الثيم: التحقيق الرسمي (اضغط للتبديل)' : 'الثيم: المختبر الجنائي (اضغط للتبديل)';
+    }
+    if (persist) window.localStorage.setItem(STORAGE.accent, a);
+  }
+  function initTheme() {
+    const savedTheme = window.localStorage.getItem(STORAGE.theme);
+    const savedAccent = window.localStorage.getItem(STORAGE.accent);
+    applyTheme(savedTheme || 'dark', false);
+    applyAccent(savedAccent || 'lab', false);
+    $('#themeToggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme-mode') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+    });
+    $('#accentToggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'lab';
+      applyAccent(cur === 'lab' ? 'official' : 'lab', true);
+    });
+  }
+
+  /* -------------------- Progress (window.localStorage) -------------------- */
+  function loadWatched() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE.watched);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch { return new Set(); }
+  }
+  function saveWatched(set) {
+    window.localStorage.setItem(STORAGE.watched, JSON.stringify(Array.from(set)));
+  }
+  let watched = loadWatched();
+  function watchKey(courseId, lectureIndex) { return `${courseId}::${lectureIndex}`; }
+  function isWatched(courseId, lectureIndex) { return watched.has(watchKey(courseId, lectureIndex)); }
+  function setWatched(courseId, lectureIndex, val) {
+    const k = watchKey(courseId, lectureIndex);
+    if (val) watched.add(k); else watched.delete(k);
+    saveWatched(watched);
+  }
+  function courseProgress(course) {
+    const lectures = getLectures(course);
+    const available = lectures.filter(l => !l.comingSoon && l.video);
+    const done = available.filter((l) => isWatched(course.id, l._index)).length;
+    return { total: available.length, done };
+  }
+  function totalWatchedCount() {
+    let n = 0;
+    courses.forEach(c => { n += courseProgress(c).done; });
+    return n;
+  }
+
+  /* -------------------- Helpers -------------------- */
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  }
+  function getLectures(course) {
+    const list = Array.isArray(course.lectures) ? course.lectures : [];
+    return list
+      .map((lesson, index) => ({ ...lesson, _index: index, _order: Number.isFinite(Number(lesson.no)) ? Number(lesson.no) : index + 1 }))
+      .sort((a, b) => a._order - b._order);
+  }
+  function availableLectureCount(course) {
+    return getLectures(course).filter(l => !l.comingSoon && l.video).length;
+  }
+  function isCourseEmpty(course) {
+    return availableLectureCount(course) === 0;
+  }
+  function kindLabel(kind) {
+    return kind === 'practical' ? 'عملي' : kind === 'theory' ? 'نظري' : 'مواد عامة';
+  }
+  function kindClass(kind) {
+    return kind === 'practical' ? 'is-practical' : kind === 'theory' ? 'is-theory' : 'is-general';
+  }
+
+  /* -------------------- Welcome -------------------- */
   const WELCOME_SECONDS = 12;
   let welcomeDone = false;
   let countdownTimer = null;
   let countdownStarted = false;
+  let welcomeSafetyTimer = null;
 
-  function enterPlatform() {
+  function markWelcomeSeen() {
+    try { window.localStorage.setItem(STORAGE.welcomeSeen, '1'); window.sessionStorage.setItem(STORAGE.welcomeSeen, '1'); } catch {}
+  }
+  function hasSeenWelcome() {
+    try { return window.localStorage.getItem(STORAGE.welcomeSeen) === '1' || window.sessionStorage.getItem(STORAGE.welcomeSeen) === '1'; } catch { return false; }
+  }
+
+  function enterPlatform(opts) {
     if (welcomeDone) return;
     welcomeDone = true;
     clearInterval(countdownTimer);
-    welcomeVideo.pause();
+    window.clearTimeout(welcomeSafetyTimer);
+    try { welcomeVideo.pause(); } catch {}
     welcome.hidden = true;
     site.hidden = false;
-    document.body.style.overflow = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    startVisitorCounter();
+    document.body.classList.remove('welcome-active');
+    if (!opts || !opts.noHash) handleRoute();
+    if (!opts || !opts.preserveScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // العدّاد يبدأ مع أول إطار فعلي حتى ما ينقطع الفيديو قبل نهايته.
   function startCountdown() {
     if (countdownStarted || welcomeDone) return;
     countdownStarted = true;
     const endAt = Date.now() + WELCOME_SECONDS * 1000;
-    const number = document.querySelector('#countdownNumber');
-    number.textContent = String(WELCOME_SECONDS);
+    countdownNumber.textContent = String(WELCOME_SECONDS);
     countdown.hidden = false;
     countdownTimer = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-      number.textContent = String(remaining);
-      if (remaining === 0) enterPlatform();
+      countdownNumber.textContent = String(remaining);
+      if (remaining === 0) { markWelcomeSeen(); enterPlatform(); }
     }, 200);
   }
-  welcomeVideo.addEventListener('playing', startCountdown, { once: true });
-  welcomeVideo.addEventListener('loadeddata', startCountdown, { once: true });
-  setTimeout(startCountdown, 2000);
-  setTimeout(enterPlatform, (WELCOME_SECONDS + 5) * 1000);
 
-  welcomeVideo.addEventListener('ended', enterPlatform);
-  welcomeVideo.addEventListener('error', () => { videoError.hidden = false; });
-  document.querySelector('#retryWelcome').addEventListener('click', () => {
-    videoError.hidden = true;
-    welcomeVideo.currentTime = 0;
-    welcomeVideo.load();
-    welcomeVideo.muted = true;
-    welcomeVideo.volume = 1;
-    welcomeVideo.play().then(() => { soundPrompt.hidden = false; }).catch(() => { videoError.hidden = false; });
-  });
-  welcome.addEventListener('contextmenu', event => event.preventDefault());
-  document.addEventListener('keydown', event => {
-    if (welcome.hidden || !['ArrowRight', 'End', 'PageDown', ' '].includes(event.key)) return;
-    event.preventDefault();
-    if (welcomeVideo.paused && !welcomeVideo.ended) welcomeVideo.play().catch(() => {});
-  });
-  document.querySelector('#playWelcome').addEventListener('click', async () => {
-    welcomeVideo.muted = false;
-    welcomeVideo.volume = 1;
-    try {
-      await welcomeVideo.play();
-      soundPrompt.hidden = true;
-    } catch {
-      soundPrompt.querySelector('span').textContent = 'ما تفعل الصوت؛ تحقق من صوت الجهاز والمتصفح.';
+  function skipWelcome() {
+    markWelcomeSeen();
+    enterPlatform();
+  }
+
+  function initWelcome() {
+    document.body.classList.add('welcome-active');
+    skipWelcomeBtn.addEventListener('click', skipWelcome);
+
+    if (hasSeenWelcome()) {
+      enterPlatform({ noHash: false, preserveScroll: true });
+      return;
     }
-  });
-  // نبدأ صامتاً مباشرة حتى ما يوقف المتصفح التشغيل ثم يعيده (هذا كان يسبب القطع).
-  (async () => {
-    welcomeVideo.muted = true;
-    welcomeVideo.volume = 1;
-    try {
-      await welcomeVideo.play();
-      soundPrompt.hidden = false;
-    } catch {
-      videoError.hidden = false;
-    }
-  })();
 
-  const playerLoading = document.querySelector('#playerLoading');
-  const playerError = document.querySelector('#playerError');
-  const playerProgress = document.querySelector('#playerProgress');
-  const playerProgressBar = document.querySelector('#playerProgressBar');
-  const welcomeProgress = document.querySelector('#welcomeProgress');
-  const lessonPlayer = document.querySelector('#lessonVideo');
+    welcomeVideo.addEventListener('playing', startCountdown, { once: true });
+    welcomeVideo.addEventListener('loadeddata', startCountdown, { once: true });
+    welcomeVideo.addEventListener('ended', () => { markWelcomeSeen(); enterPlatform(); });
+    welcomeVideo.addEventListener('error', () => { videoError.hidden = false; startCountdown(); });
+    setTimeout(startCountdown, 2000);
+    welcomeSafetyTimer = setTimeout(() => { markWelcomeSeen(); enterPlatform(); }, (WELCOME_SECONDS + 6) * 1000);
 
-  const playerRemaining = document.querySelector('#playerRemaining');
-  const playerStatus = document.querySelector('#playerStatus');
+    $('#retryWelcome').addEventListener('click', () => {
+      videoError.hidden = true;
+      welcomeVideo.currentTime = 0;
+      welcomeVideo.load();
+      welcomeVideo.muted = true;
+      welcomeVideo.play().then(() => { soundPrompt.hidden = false; }).catch(() => { videoError.hidden = false; });
+    });
+    welcome.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if (welcome.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); skipWelcome(); return; }
+      if (!['ArrowRight', 'End', 'PageDown', ' '].includes(e.key)) return;
+      e.preventDefault();
+      if (welcomeVideo.paused && !welcomeVideo.ended) welcomeVideo.play().catch(() => {});
+    });
+    $('#playWelcome').addEventListener('click', async () => {
+      welcomeVideo.muted = false;
+      welcomeVideo.volume = 1;
+      try { await welcomeVideo.play(); soundPrompt.hidden = true; }
+      catch { soundPrompt.querySelector('span').textContent = 'ما تفعل الصوت؛ تحقق من صوت الجهاز والمتصفح.'; }
+    });
+
+    (async () => {
+      welcomeVideo.muted = true;
+      welcomeVideo.volume = 1;
+      try { await welcomeVideo.play(); soundPrompt.hidden = false; }
+      catch { videoError.hidden = false; startCountdown(); }
+    })();
+  }
+
+  /* -------------------- Video loading UI -------------------- */
+  const lessonPlayer = $('#lessonVideo');
+  const playerLoading = $('#playerLoading');
+  const playerError = $('#playerError');
+  const playerProgress = $('#playerProgress');
+  const playerProgressBar = $('#playerProgressBar');
+  const playerRemaining = $('#playerRemaining');
+  const playerStatus = $('#playerStatus');
+  const playerWrap = $('#playerWrap');
+  const placeholder = $('#playerPlaceholder');
+
   const MIN_LOAD_MS = 700;
   let loadShown = 0;
   let loadTarget = 0;
@@ -100,9 +222,10 @@
 
   function bufferedPercent(video) {
     if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.buffered.length) return 0;
-    return Math.min(99, Math.round(video.buffered.end(video.buffered.length - 1) / video.duration * 100));
+    let end = 0;
+    for (let i = 0; i < video.buffered.length; i++) end = Math.max(end, video.buffered.end(i));
+    return Math.min(99, Math.round((end / video.duration) * 100));
   }
-
   function renderLoad(pct) {
     loadShown = pct;
     playerProgress.textContent = pct + '%';
@@ -110,21 +233,15 @@
     playerStatus.textContent = pct <= 0 ? 'جاري الاتصال بالخادم…' : pct >= 100 ? 'جاهز، يبدأ الشرح…' : 'جاري تحميل المحاضرة…';
     playerProgressBar.style.width = pct + '%';
   }
-
   function tickLoad() {
     const now = Date.now();
-    const step = Math.min(100, (now - loadLast) / MIN_LOAD_MS * 100);
+    const step = Math.min(100, ((now - loadLast) / MIN_LOAD_MS) * 100);
     loadLast = now;
     const next = Math.min(loadTarget, loadShown + step);
     renderLoad(Math.round(next));
-    if (next >= 100 && loadReady) {
-      playerLoading.hidden = true;
-      loadFrame = null;
-      return;
-    }
+    if (next >= 100 && loadReady) { playerLoading.hidden = true; loadFrame = null; return; }
     loadFrame = requestAnimationFrame(tickLoad);
   }
-
   function startLoad(reset) {
     if (reset) loadShown = 0;
     loadReady = false;
@@ -135,150 +252,355 @@
     if (loadFrame) cancelAnimationFrame(loadFrame);
     loadFrame = requestAnimationFrame(tickLoad);
   }
-
-  function updateVideoProgress(video, percentEl, barEl) {
-    if (!percentEl) return;
-    if (video === lessonPlayer) {
-      loadTarget = Math.max(loadTarget, bufferedPercent(video));
-    } else {
-      const pct = video.readyState >= 2 ? 100 : bufferedPercent(video);
-      percentEl.textContent = pct + '%';
-      if (barEl) barEl.style.width = pct + '%';
-    }
-  }
+  function markLoadReady() { loadReady = true; loadTarget = 100; }
+  function updateVideoProgress(video) { if (video === lessonPlayer) loadTarget = Math.max(loadTarget, bufferedPercent(video)); }
   ['progress', 'loadedmetadata', 'loadeddata', 'durationchange', 'timeupdate'].forEach(evt => {
-    lessonPlayer.addEventListener(evt, () => updateVideoProgress(lessonPlayer, playerProgress, playerProgressBar));
-    welcomeVideo.addEventListener(evt, () => updateVideoProgress(welcomeVideo, welcomeProgress));
+    lessonPlayer.addEventListener(evt, () => updateVideoProgress(lessonPlayer));
   });
-
-  const markLoadReady = () => { loadReady = true; loadTarget = 100; };
   lessonPlayer.addEventListener('canplay', markLoadReady);
-  lessonPlayer.addEventListener('playing', () => {
-    markLoadReady();
-    setTimeout(() => { if (!lessonPlayer.paused) playerLoading.hidden = true; }, 4000);
-  });
+  lessonPlayer.addEventListener('playing', () => { markLoadReady(); setTimeout(() => { if (!lessonPlayer.paused) playerLoading.hidden = true; }, 4000); });
   lessonPlayer.addEventListener('waiting', () => {
     if (playerLoading.hidden) {
-      loadReady = false;
-      loadTarget = Math.max(loadShown, bufferedPercent(lessonPlayer));
-      loadLast = Date.now();
-      renderLoad(loadShown);
-      playerLoading.hidden = false;
-      if (!loadFrame) loadFrame = requestAnimationFrame(tickLoad);
+      loadReady = false; loadTarget = Math.max(loadShown, bufferedPercent(lessonPlayer)); loadLast = Date.now();
+      renderLoad(loadShown); playerLoading.hidden = false; if (!loadFrame) loadFrame = requestAnimationFrame(tickLoad);
     }
   });
   lessonPlayer.addEventListener('error', () => {
     if (loadFrame) cancelAnimationFrame(loadFrame);
-    loadFrame = null;
-    playerLoading.hidden = true;
-    playerError.hidden = false;
+    loadFrame = null; playerLoading.hidden = true; playerError.hidden = false;
   });
-  document.querySelector('#retryLesson').addEventListener('click', () => {
-    playerError.hidden = true;
-    lessonPlayer.load();
-    startLoad(true);
-    lessonPlayer.play().catch(() => {});
+  $('#retryLesson').addEventListener('click', () => {
+    playerError.hidden = true; lessonPlayer.load(); startLoad(true); lessonPlayer.play().catch(() => {});
   });
 
-  const grid = document.querySelector('#courseGrid');
-  const noResults = document.querySelector('#noResults');
-  const search = document.querySelector('#courseSearch');
+  /* -------------------- Courses / Viewer -------------------- */
+  const grid = $('#courseGrid');
+  const noResults = $('#noResults');
+  const search = $('#courseSearch');
+  const viewer = $('#courseViewer');
+  const lessonListEl = $('#lessonList');
+  const lessonCountEl = $('#lessonCount');
+  const viewerTitle = $('#viewerTitle');
+  const viewerDescription = $('#viewerDescription');
+  const nowPlayingTitle = $('#nowPlayingTitle');
+  const prevBtn = $('#prevLesson');
+  const nextBtn = $('#nextLesson');
+  const markBtn = $('#markWatched');
+  const pdfLink = $('#lessonPdfLink');
+  const bookLink = $('#courseBookLink');
+  const bookLabel = $('#courseBookLabel');
+
   let activeFilter = 'all';
+  let currentCourseId = null;
+  let currentLectureIndex = -1; // index in sorted lectures array
 
-  function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-    }[char]));
+  function getCourse(id) { return courses.find(c => c.id === id) || null; }
+
+  function updateStats() {
+    const totalCourses = courses.length;
+    const totalLectures = courses.reduce((n, c) => n + availableLectureCount(c), 0);
+    $('#statCourses').textContent = String(totalCourses);
+    $('#statLectures').textContent = String(totalLectures);
+    $('#statWatched').textContent = String(totalWatchedCount());
+  }
+
+  function courseCardHTML(course) {
+    const lectures = getLectures(course);
+    const available = lectures.filter(l => !l.comingSoon && l.video).length;
+    const prog = courseProgress(course);
+    const empty = available === 0;
+    const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+    const countLabel = empty ? 'قريباً' : (available + ' محاضرة');
+    const statusBadge = empty
+      ? '<span class="badge badge-soon">قريباً</span>'
+      : '<span class="badge badge-available">متاح</span>';
+    const progressText = prog.total ? `شاهدت ${prog.done} من ${prog.total}` : 'لا توجد محاضرات بعد';
+    return `
+      <button class="course-card ${empty ? 'is-empty' : ''} ${kindClass(course.kind)}" type="button" data-course="${escapeHTML(course.id)}" data-kind="${escapeHTML(course.kind)}" aria-label="فتح مادة ${escapeHTML(course.title)}">
+        <span class="card-top">
+          <span class="card-icon-box" aria-hidden="true"><span class="course-icon">${escapeHTML(course.icon || '📘')}</span></span>
+          <span class="card-badges">
+            <span class="badge ${kindClass(course.kind)}">${kindLabel(course.kind)}</span>
+            ${statusBadge}
+          </span>
+        </span>
+        <h3 class="card-title">${escapeHTML(course.title)}</h3>
+        <p class="card-desc">${escapeHTML(course.description || '')}</p>
+        <div class="card-progress">
+          <div class="card-progress-row"><span>${progressText}</span><span class="card-count">${escapeHTML(countLabel)}</span></div>
+          <div class="progress-track" aria-hidden="true"><div class="progress-bar" style="width:${pct}%"></div></div>
+        </div>
+        <span class="card-foot">
+          <span class="card-cta">دخول للمادة <span aria-hidden="true">←</span></span>
+          <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+        </span>
+      </button>`;
   }
 
   function renderCourses() {
     const q = search.value.trim().toLocaleLowerCase('ar');
-    const found = courses.filter(course => {
+    const filtered = courses.filter(course => {
       const kindMatch = activeFilter === 'all' || course.kind === activeFilter;
-      const textMatch = (course.title + ' ' + course.description).toLocaleLowerCase('ar').includes(q);
+      const hay = (course.title + ' ' + (course.description || '')).toLocaleLowerCase('ar');
+      const textMatch = !q || hay.includes(q);
       return kindMatch && textMatch;
     });
-    grid.innerHTML = found.map(course => {
-      const total = Array.isArray(course.lectures) ? course.lectures.length : 0;
-      const label = course.kind === 'practical' ? 'عملي' : course.kind === 'theory' ? 'نظري' : 'مادة عامة';
-      return `
-      <button class="course-card" type="button" data-course="${escapeHTML(course.id)}" data-kind="${escapeHTML(course.kind)}">
-        <span class="card-top"><span class="card-icon-box"><span class="course-icon">${escapeHTML(course.icon)}</span></span><span class="course-type">${label}</span></span>
-        <h3>${escapeHTML(course.title)}</h3><p>${escapeHTML(course.description)}</p>
-        <span class="card-foot"><span class="card-count">${total ? `${total} محاضرة` : 'لا محاضرات'}</span><span class="card-arrow" aria-hidden="true">↙</span></span>
-      </button>`;
-    }).join('');
-    noResults.hidden = found.length > 0;
-    grid.querySelectorAll('[data-course]').forEach(button => button.addEventListener('click', () => openCourse(button.dataset.course)));
+    // sort: courses with available lectures first, then coming soon/empty
+    const sorted = filtered.slice().sort((a, b) => {
+      const ae = isCourseEmpty(a) ? 1 : 0;
+      const be = isCourseEmpty(b) ? 1 : 0;
+      if (ae !== be) return ae - be;
+      return 0;
+    });
+    grid.innerHTML = sorted.map(courseCardHTML).join('');
+    noResults.hidden = sorted.length > 0;
+    $$('[data-course]', grid).forEach(btn => btn.addEventListener('click', () => openCourse(btn.dataset.course, { pushHash: true })));
+    updateStats();
   }
 
-  function openCourse(id) {
-    const course = courses.find(item => item.id === id);
+  function renderLatest() {
+    const box = $('#latestList');
+    const items = [];
+    courses.forEach(course => {
+      getLectures(course).forEach(l => {
+        if (!l.comingSoon && l.video) items.push({ course, lesson: l });
+      });
+    });
+    // show last 3 (by appearance in data, reversed) as "recent"
+    const latest = items.slice(-3).reverse();
+    if (!latest.length) { box.innerHTML = '<p class="latest-empty">سيتم إضافة المحاضرات قريباً.</p>'; return; }
+    box.innerHTML = latest.map(({ course, lesson }) => `
+      <button class="latest-item" type="button" data-open-course="${escapeHTML(course.id)}" data-open-lesson="${lesson._index}">
+        <span class="latest-icon" aria-hidden="true">${escapeHTML(course.icon || '📘')}</span>
+        <span class="latest-text">
+          <strong>${escapeHTML(course.title)}</strong>
+          <small>${escapeHTML(lesson.title)}</small>
+        </span>
+        <span class="latest-play" aria-hidden="true">←</span>
+      </button>`).join('');
+    $$('[data-open-course]', box).forEach(btn => btn.addEventListener('click', () => {
+      openCourse(btn.dataset.openCourse, { pushHash: true, lessonIndex: Number(btn.dataset.openLesson) });
+    }));
+  }
+
+  function updateViewerProgress(course) {
+    const prog = courseProgress(course);
+    $('#courseProgressLabel').textContent = `${prog.done} / ${prog.total}`;
+    const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+    $('#courseProgressBar').style.width = pct + '%';
+  }
+
+  function setNowPlaying(course, lesson) {
+    nowPlayingTitle.textContent = lesson ? lesson.title : 'لم يتم اختيار محاضرة';
+    // pdf
+    if (lesson && lesson.pdf) { pdfLink.href = lesson.pdf; pdfLink.hidden = false; }
+    else { pdfLink.hidden = true; pdfLink.removeAttribute('href'); }
+    // nav
+    const lectures = getLectures(course);
+    const playable = lectures.map((l, i) => ({ l, i })).filter(x => !x.l.comingSoon && x.l.video);
+    const pos = playable.findIndex(x => x.i === currentLectureIndex);
+    prevBtn.disabled = pos <= 0;
+    nextBtn.disabled = pos === -1 || pos >= playable.length - 1;
+    prevBtn.onclick = () => { if (pos > 0) selectLecture(playable[pos - 1].i, true); };
+    nextBtn.onclick = () => { if (pos >= 0 && pos < playable.length - 1) selectLecture(playable[pos + 1].i, true); };
+    markBtn.disabled = !(lesson && !lesson.comingSoon && lesson.video);
+    markBtn.classList.toggle('is-done', !!(lesson && isWatched(course.id, lesson._index)));
+    markBtn.innerHTML = isWatched(course.id, lesson._index)
+      ? '<span aria-hidden="true">✓</span> تمت المشاهدة'
+      : '<span aria-hidden="true">○</span> علّم كمشاهدة';
+  }
+
+  function selectLecture(lectureIndex, autoplay) {
+    const course = getCourse(currentCourseId);
     if (!course) return;
-    const viewer = document.querySelector('#courseViewer');
-    document.querySelector('#viewerTitle').textContent = course.title;
-    document.querySelector('#viewerDescription').textContent = course.description;
-    const lessonList = document.querySelector('#lessonList');
-    const lessonCount = document.querySelector('#lessonCount');
-    const player = document.querySelector('#lessonVideo');
-    const playerWrap = document.querySelector('#playerWrap');
-    const placeholder = document.querySelector('#playerPlaceholder');
-    const lectures = (Array.isArray(course.lectures) ? course.lectures : [])
-      .map((lesson, index) => ({ ...lesson, _order: Number.isFinite(Number(lesson.no)) ? Number(lesson.no) : index + 1 }))
-      .sort((a, b) => a._order - b._order);
-    lessonCount.textContent = lectures.length;
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
+    const lectures = getLectures(course);
+    const lesson = lectures[lectureIndex];
+    if (!lesson) return;
+    if (lesson.comingSoon || !lesson.video) {
+      // just highlight
+      currentLectureIndex = lectureIndex;
+      $$('.lesson-button', lessonListEl).forEach((b, i) => b.classList.toggle('active', i === lectureIndex));
+      setNowPlaying(course, lesson);
+      placeholder.hidden = false;
+      playerWrap.classList.remove('playing');
+      $('#playerPlaceholderTitle').textContent = 'هذه المحاضرة قيد التجهيز';
+      $('#playerPlaceholderText').textContent = 'ستتوفر قريباً إن شاء الله.';
+      return;
+    }
+    currentLectureIndex = lectureIndex;
+    $$('.lesson-button', lessonListEl).forEach((b, i) => b.classList.toggle('active', i === lectureIndex));
+    // load video
+    playerError.hidden = true;
+    lessonPlayer.pause();
+    lessonPlayer.src = lesson.video;
+    lessonPlayer.load();
+    playerWrap.classList.add('playing');
+    placeholder.hidden = true;
+    startLoad(true);
+    setNowPlaying(course, lesson);
+    if (autoplay) lessonPlayer.play().catch(() => {});
+    // update hash (keep course, add lesson)
+    setCourseHash(course.id, lesson._index, true);
+  }
+
+  function markCurrentWatched() {
+    const course = getCourse(currentCourseId);
+    if (!course || currentLectureIndex < 0) return;
+    const lectures = getLectures(course);
+    const lesson = lectures[currentLectureIndex];
+    if (!lesson || lesson.comingSoon || !lesson.video) return;
+    const now = !isWatched(course.id, lesson._index);
+    setWatched(course.id, lesson._index, now);
+    // update UI
+    const btn = $(`.lesson-button[data-lecture-index="${currentLectureIndex}"]`, lessonListEl);
+    if (btn) btn.classList.toggle('is-watched', now);
+    setNowPlaying(course, lesson);
+    updateViewerProgress(course);
+    renderCourses(); // refresh progress bars on cards
+    // keep viewer header stats
+    updateStats();
+  }
+
+  function openCourse(id, opts) {
+    const course = getCourse(id);
+    if (!course) return;
+    currentCourseId = id;
+    viewer.hidden = false;
+    viewerTitle.textContent = course.title;
+    viewerDescription.textContent = course.description || '';
+    // book link
+    if (course.book) { bookLink.href = course.book; bookLabel.textContent = course.bookLabel || 'كتاب المادة (PDF)'; bookLink.hidden = false; }
+    else { bookLink.hidden = true; bookLink.removeAttribute('href'); }
+
+    const lectures = getLectures(course);
+    lessonCountEl.textContent = String(lectures.filter(l => !l.comingSoon && l.video).length || lectures.length);
+
+    // reset player
+    lessonPlayer.pause();
+    lessonPlayer.removeAttribute('src');
+    lessonPlayer.load();
     playerWrap.classList.remove('playing');
     placeholder.hidden = false;
+    $('#playerPlaceholderTitle').textContent = 'اختر محاضرة من القائمة';
+    $('#playerPlaceholderText').textContent = lectures.some(l => !l.comingSoon && l.video) ? 'المحاضرة راح تشتغل هنا مباشرة.' : 'لا توجد محاضرات متاحة حالياً لهذه المادة.';
+    playerError.hidden = true;
+    if (loadFrame) cancelAnimationFrame(loadFrame);
+    loadFrame = null;
+    playerLoading.hidden = true;
+    currentLectureIndex = -1;
+    pdfLink.hidden = true;
+
     if (!lectures.length) {
-      lessonList.innerHTML = '<div class="empty-lessons">ماكو محاضرات بهالمادة حالياً.</div>';
+      lessonListEl.innerHTML = '<div class="empty-lessons">ماكو محاضرات بهالمادة حالياً. <span class="empty-soon">قريباً إن شاء الله.</span></div>';
     } else {
-      lessonList.innerHTML = lectures.map((lesson, index) => `
-        <button class="lesson-button" type="button" data-lesson="${index}">
-          <span class="lesson-play">▶</span><span><span class="lesson-name">${lesson.no != null ? `<span class="lesson-no">${escapeHTML(String(lesson.no))}</span> ` : ''}${escapeHTML(lesson.title || `محاضرة ${index + 1}`)}</span><span class="lesson-meta"><span class="duration-pill">${escapeHTML(lesson.duration || 'فيديو')}</span></span></span>
-        </button>`).join('');
-      lessonList.querySelectorAll('[data-lesson]').forEach(button => button.addEventListener('click', () => {
-        const lesson = lectures[Number(button.dataset.lesson)];
-        player.src = lesson.video;
-        player.load();
-        playerWrap.classList.add('playing');
-        placeholder.hidden = true;
-        playerError.hidden = true;
-        startLoad(true);
-        lessonList.querySelectorAll('.lesson-button').forEach(item => item.classList.toggle('active', item === button));
-        player.play().catch(() => {});
+      lessonListEl.innerHTML = lectures.map((lesson, i) => {
+        const playable = !lesson.comingSoon && lesson.video;
+        const watchedCls = isWatched(course.id, lesson._index) ? ' is-watched' : '';
+        const soonCls = !playable ? ' is-soon' : '';
+        const meta = lesson.comingSoon ? '<span class="badge badge-soon">قريباً</span>' : (lesson.duration ? `<span class="duration-pill">${escapeHTML(lesson.duration)}</span>` : '<span class="duration-pill">فيديو</span>');
+        const num = lesson.no != null ? `<span class="lesson-no">${escapeHTML(String(lesson.no))}</span>` : '';
+        const icon = playable ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 9v4l2.5 1.5"/></svg>';
+        return `
+          <button class="lesson-button${watchedCls}${soonCls}" type="button" data-lecture-index="${i}" aria-label="${escapeHTML(lesson.title || 'محاضرة')}">
+            <span class="lesson-play" aria-hidden="true">${icon}</span>
+            <span class="lesson-main">
+              <span class="lesson-name">${num}${escapeHTML(lesson.title || `محاضرة ${i + 1}`)}</span>
+              <span class="lesson-meta">${meta}${isWatched(course.id, lesson._index) ? '<span class="watched-mark" aria-label="تمت المشاهدة">✓ شوهدت</span>' : ''}</span>
+            </span>
+          </button>`;
+      }).join('');
+      $$('.lesson-button', lessonListEl).forEach(btn => btn.addEventListener('click', () => {
+        selectLecture(Number(btn.dataset.lectureIndex), true);
       }));
     }
-    viewer.hidden = false;
-    viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    updateViewerProgress(course);
+    setNowPlaying(course, null);
+    renderCourses();
+    updateStats();
+
+    // open specific lesson if requested
+    if (opts && opts.lessonIndex != null) {
+      const idx = lectures.findIndex(l => l._index === Number(opts.lessonIndex));
+      if (idx >= 0) selectLecture(idx, false);
+    } else {
+      // auto-select first playable
+      const first = lectures.findIndex(l => !l.comingSoon && l.video);
+      if (first >= 0) {
+        // highlight but don't autoplay
+        $$('.lesson-button', lessonListEl).forEach((b, i) => b.classList.toggle('active', i === first));
+        currentLectureIndex = first;
+        setNowPlaying(course, lectures[first]);
+      }
+    }
+
+    if (opts && opts.pushHash) setCourseHash(course.id, null, true);
+    // scroll into view accounting for sticky header
+    requestAnimationFrame(() => {
+      const top = viewer.getBoundingClientRect().top + window.scrollY - (topbar.offsetHeight + 16);
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
   }
 
-  document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
-    activeFilter = button.dataset.filter;
-    document.querySelectorAll('.filter').forEach(item => {
-      const selected = item === button;
-      item.classList.toggle('active', selected);
-      item.setAttribute('aria-pressed', String(selected));
-    });
-    renderCourses();
-  }));
-  search.addEventListener('input', renderCourses);
-  document.querySelector('#closeViewer').addEventListener('click', () => {
-    document.querySelector('#lessonVideo').pause();
+  function closeViewer(pushHash) {
+    lessonPlayer.pause();
     if (loadFrame) cancelAnimationFrame(loadFrame);
     loadFrame = null;
     playerLoading.hidden = true;
     playerError.hidden = true;
-    document.querySelector('#courseViewer').hidden = true;
-  });
+    viewer.hidden = true;
+    currentCourseId = null;
+    currentLectureIndex = -1;
+    if (pushHash) {
+      window.history.pushState(null, '', '#courses');
+    }
+  }
 
+  /* -------------------- Hash routing (#course=id) -------------------- */
+  function setCourseHash(courseId, lessonIndex, replace) {
+    const hash = '#course=' + encodeURIComponent(courseId);
+    const url = window.location.pathname + window.location.search + hash;
+    if (replace) window.history.replaceState(null, '', url);
+    else window.history.pushState(null, '', url);
+  }
+  function parseCourseHash() {
+    const m = window.location.hash.match(/^#course=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function handleRoute() {
+    const id = parseCourseHash();
+    if (id && getCourse(id)) {
+      if (currentCourseId !== id) openCourse(id, { pushHash: false });
+    } else {
+      if (currentCourseId) closeViewer(false);
+    }
+  }
+  window.addEventListener('hashchange', () => { if (!welcomeDone) return; handleRoute(); });
+
+  /* -------------------- Filters / search -------------------- */
+  function initFilters() {
+    $$('.filter').forEach(btn => btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter || 'all';
+      $$('.filter').forEach(b => {
+        const sel = b === btn;
+        b.classList.toggle('active', sel);
+        b.setAttribute('aria-pressed', String(sel));
+      });
+      renderCourses();
+    }));
+    search.addEventListener('input', renderCourses);
+  }
+
+  /* -------------------- Contact / footer -------------------- */
   function bindContact() {
     const raw = String(config.developerTelegram || '').trim();
     const name = String(config.developerName || 'مطور المنصة').trim();
-    document.querySelector('#developerCredit').textContent = name || 'مطور المنصة';
-    document.querySelectorAll('#developerContact,#footerContact').forEach(link => {
+    const credit = $('#developerCredit');
+    if (credit) credit.textContent = name || 'مطور المنصة';
+    const links = ['#developerContact', '#footerContact', '#footerReport'];
+    links.forEach(sel => {
+      const link = $(sel);
+      if (!link) return;
       if (raw) {
         link.href = raw.startsWith('http') ? raw : `https://t.me/${raw.replace(/^@/, '')}`;
         link.target = '_blank';
@@ -289,48 +611,47 @@
         link.href = '#contact';
         link.classList.add('is-disabled');
         link.setAttribute('aria-disabled', 'true');
-        link.title = 'أضف يوزر المطور في config.js قبل النشر';
-        link.addEventListener('click', event => {
-          event.preventDefault();
+        link.title = 'أضف رابط التواصل في config.js';
+        link.addEventListener('click', e => {
+          e.preventDefault();
           window.alert('رابط تليگرام المطور ينضاف من ملف config.js قبل النشر.');
         });
       }
     });
   }
 
-  function startVisitorCounter() {
-    const code = String(config.goatCounterCode || '').trim();
-    const display = document.querySelector('#visitorCount');
-    if (!code) {
-      display.textContent = '—';
-      document.querySelector('#visitorLabel').textContent = 'العداد يتفعل بعد ربطه';
-      return;
-    }
-    const script = document.createElement('script');
-    script.async = true;
-    script.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
-    script.src = 'https://gc.zgo.at/count.js';
-    script.onload = () => {
-      let attempts = 0;
-      const timer = setInterval(() => {
-        attempts++;
-        if (window.goatcounter && window.goatcounter.visit_count) {
-          clearInterval(timer);
-          window.goatcounter.visit_count({ append: '#visitorCount', path: 'TOTAL', no_branding: true, attr: { class: 'visitor-widget' } });
-          document.querySelector('#visitorLabel').textContent = 'إجمالي زيارات المنصة';
-        } else if (attempts > 50) clearInterval(timer);
-      }, 100);
-    };
-    script.onerror = () => { document.querySelector('#visitorLabel').textContent = 'تعذر تحميل العداد'; };
-    document.head.appendChild(script);
+  /* -------------------- Topbar / misc -------------------- */
+  function initTopbar() {
+    const update = () => topbar.classList.toggle('scrolled', window.scrollY > 20);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
   }
 
-  const topbar = document.querySelector('.topbar');
-  const updateTopbar = () => topbar.classList.toggle('scrolled', window.scrollY > 30);
-  window.addEventListener('scroll', updateTopbar, { passive: true });
-  updateTopbar();
+  function initViewerControls() {
+    $('#closeViewer').addEventListener('click', () => closeViewer(true));
+    markBtn.addEventListener('click', markCurrentWatched);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !viewer.hidden) closeViewer(true);
+    });
+  }
 
-  document.querySelector('#year').textContent = new Date().getFullYear();
-  bindContact();
-  renderCourses();
+  /* -------------------- Init -------------------- */
+  function init() {
+    $('#year').textContent = String(new Date().getFullYear());
+    initTheme();
+    initTopbar();
+    bindContact();
+    initFilters();
+    initViewerControls();
+    renderLatest();
+    renderCourses();
+    updateStats();
+    initWelcome();
+    // if welcome was already seen, handle route now (initWelcome calls enterPlatform which calls handleRoute)
+    // but also handle case where site was shown immediately
+    if (welcomeDone) handleRoute();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

@@ -1,0 +1,26 @@
+{
+  "name": "جنائيون | منصة المحاضرات",
+  "short_name": "جنائيون",
+  "description": "منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول لعلوم الأدلة الجنائية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060E17",
+  "theme_color": "#060E17",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
