@@ -66,7 +66,7 @@
     try {
       await welcomeVideo.play();
       soundPrompt.hidden = true;
-    } catch (_) {
+    } catch {
       soundPrompt.querySelector('span').textContent = 'ما تفعل الصوت؛ تحقق من صوت الجهاز والمتصفح.';
     }
   });
@@ -77,7 +77,7 @@
     try {
       await welcomeVideo.play();
       soundPrompt.hidden = false;
-    } catch (_) {
+    } catch {
       videoError.hidden = false;
     }
   })();
@@ -292,7 +292,7 @@
         link.title = 'أضف يوزر المطور في config.js قبل النشر';
         link.addEventListener('click', event => {
           event.preventDefault();
-          alert('رابط تليگرام المطور ينضاف من ملف config.js قبل النشر.');
+          window.alert('رابط تليگرام المطور ينضاف من ملف config.js قبل النشر.');
         });
       }
     });

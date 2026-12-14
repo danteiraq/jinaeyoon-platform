@@ -4,10 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07121d">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://danteiraq.github.io/jinaeyoon-platform/">
+  <meta property="og:locale" content="ar_IQ">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="جنائيون">
+  <meta property="og:title" content="جنائيون | منصة المحاضرات">
+  <meta property="og:description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
+  <meta property="og:url" content="https://danteiraq.github.io/jinaeyoon-platform/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="جنائيون | منصة المحاضرات">
+  <meta name="twitter:description" content="منصة جنائيون للمحاضرات التعليمية — مواد الكورس الأول.">
   <title>جنائيون | منصة المحاضرات</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <section class="welcome" id="welcome" aria-label="ترحيب">
@@ -75,7 +90,7 @@
       </section>
 
       <section class="course-viewer wrap" id="courseViewer" hidden aria-live="polite">
-        <div class="viewer-head"><div><p class="eyebrow">مكتبة المادة</p><h2 id="viewerTitle"></h2><p id="viewerDescription"></p></div><button class="close-viewer" id="closeViewer" type="button" aria-label="إغلاق المادة">×</button></div>
+        <div class="viewer-head"><div><p class="eyebrow">مكتبة المادة</p><h2 id="viewerTitle">عنوان المادة</h2><p id="viewerDescription">وصف المادة</p></div><button class="close-viewer" id="closeViewer" type="button" aria-label="إغلاق المادة">×</button></div>
         <div class="viewer-body">
           <div class="player-wrap" id="playerWrap"><video id="lessonVideo" controls playsinline preload="metadata"></video><div class="player-placeholder" id="playerPlaceholder"><span class="play-symbol">▶</span><strong>اختار محاضرة من القائمة</strong><small>راح يشتغل الفيديو هنا</small></div><div class="player-loading" id="playerLoading" hidden><span class="spinner"></span><span id="playerStatus">جاري الاتصال بالخادم…</span><span class="load-percent" id="playerProgress">0%</span><span class="load-remaining" id="playerRemaining">المتبقي 100%</span><span class="load-track"><span id="playerProgressBar"></span></span></div><div class="player-error" id="playerError" hidden><span>ما قدرنا نشغل المحاضرة.</span><button type="button" class="button button-light" id="retryLesson">إعادة المحاولة</button></div></div>
           <aside class="lesson-list-wrap"><div class="lesson-list-heading"><h3>المحاضرات</h3><span id="lessonCount">0</span></div><div class="lesson-list" id="lessonList"></div></aside>
@@ -89,6 +104,6 @@
       <div class="copyright">حقوق التطوير محفوظة الى<br><span id="developerCredit">مطور المنصة M.py</span><span id="year" hidden></span></div>
     </div></footer>
   </div>
-  <script src="config.js?v=5"></script><script src="data/courses.js?v=13"></script><script src="app.js?v=22"></script>
+  <script src="config.js?v=5"></script><script src="data/courses.js?v=13"></script><script src="app.js?v=23"></script>
 </body>
 </html>
