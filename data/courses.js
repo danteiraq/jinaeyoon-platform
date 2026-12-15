@@ -42,7 +42,8 @@ window.COURSES = [
     book: '',
     bookLabel: 'كتاب المادة (PDF)',
     lectures: [
-      { no: 1, title: 'حاسوب نظري — المحاضرة 1', video: 'videos/computer-theory/lecture-01.mp4?v=3', duration: '8:45' }
+      { no: 1, title: 'حاسوب نظري — المحاضرة 1', video: 'videos/computer-theory/lecture-01.mp4?v=3', duration: '8:45' },
+      { no: 2, title: 'حاسوب نظري — المحاضرة 2 (أساسيات الحاسوب)', video: 'videos/computer-theory/lecture-02.mp4?v=1', duration: '9:00' }
     ]
   },
   {
