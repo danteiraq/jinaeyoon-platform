@@ -3,9 +3,6 @@
   const courses = window.COURSES || [];
 
   const STORAGE = {
-    theme: 'jinaeyoon_theme',
-    accent: 'jinaeyoon_accent',
-    welcomeSeen: 'jinaeyoon_welcome_seen',
     watched: 'jinaeyoon_watched'
   };
 
@@ -19,43 +16,7 @@
   const videoError = $('#videoError');
   const countdown = $('#countdown');
   const countdownNumber = $('#countdownNumber');
-  const skipWelcomeBtn = $('#skipWelcome');
   const topbar = $('#topbar');
-
-  /* -------------------- Theme -------------------- */
-  function applyTheme(theme, persist) {
-    const t = theme === 'light' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme-mode', t);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#F8FAFC' : '#060E17');
-    const btn = $('#themeToggle');
-    if (btn) btn.setAttribute('aria-pressed', String(t === 'light'));
-    if (persist) window.localStorage.setItem(STORAGE.theme, t);
-  }
-  function applyAccent(accent, persist) {
-    const a = accent === 'official' ? 'official' : 'lab';
-    document.documentElement.setAttribute('data-theme', a);
-    const btn = $('#accentToggle');
-    if (btn) {
-      btn.setAttribute('aria-pressed', String(a === 'official'));
-      btn.title = a === 'official' ? 'الثيم: التحقيق الرسمي (اضغط للتبديل)' : 'الثيم: المختبر الجنائي (اضغط للتبديل)';
-    }
-    if (persist) window.localStorage.setItem(STORAGE.accent, a);
-  }
-  function initTheme() {
-    const savedTheme = window.localStorage.getItem(STORAGE.theme);
-    const savedAccent = window.localStorage.getItem(STORAGE.accent);
-    applyTheme(savedTheme || 'dark', false);
-    applyAccent(savedAccent || 'lab', false);
-    $('#themeToggle').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme-mode') || 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
-    });
-    $('#accentToggle').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme') || 'lab';
-      applyAccent(cur === 'lab' ? 'official' : 'lab', true);
-    });
-  }
 
   /* -------------------- Progress (window.localStorage) -------------------- */
   function loadWatched() {
@@ -118,13 +79,6 @@
   let countdownStarted = false;
   let welcomeSafetyTimer = null;
 
-  function markWelcomeSeen() {
-    try { window.localStorage.setItem(STORAGE.welcomeSeen, '1'); window.sessionStorage.setItem(STORAGE.welcomeSeen, '1'); } catch {}
-  }
-  function hasSeenWelcome() {
-    try { return window.localStorage.getItem(STORAGE.welcomeSeen) === '1' || window.sessionStorage.getItem(STORAGE.welcomeSeen) === '1'; } catch { return false; }
-  }
-
   function enterPlatform(opts) {
     if (welcomeDone) return;
     welcomeDone = true;
@@ -147,30 +101,19 @@
     countdownTimer = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       countdownNumber.textContent = String(remaining);
-      if (remaining === 0) { markWelcomeSeen(); enterPlatform(); }
+      if (remaining === 0) enterPlatform();
     }, 200);
-  }
-
-  function skipWelcome() {
-    markWelcomeSeen();
-    enterPlatform();
   }
 
   function initWelcome() {
     document.body.classList.add('welcome-active');
-    skipWelcomeBtn.addEventListener('click', skipWelcome);
-
-    if (hasSeenWelcome()) {
-      enterPlatform({ noHash: false, preserveScroll: true });
-      return;
-    }
 
     welcomeVideo.addEventListener('playing', startCountdown, { once: true });
     welcomeVideo.addEventListener('loadeddata', startCountdown, { once: true });
-    welcomeVideo.addEventListener('ended', () => { markWelcomeSeen(); enterPlatform(); });
+    welcomeVideo.addEventListener('ended', () => enterPlatform());
     welcomeVideo.addEventListener('error', () => { videoError.hidden = false; startCountdown(); });
     setTimeout(startCountdown, 2000);
-    welcomeSafetyTimer = setTimeout(() => { markWelcomeSeen(); enterPlatform(); }, (WELCOME_SECONDS + 6) * 1000);
+    welcomeSafetyTimer = setTimeout(() => enterPlatform(), (WELCOME_SECONDS + 6) * 1000);
 
     $('#retryWelcome').addEventListener('click', () => {
       videoError.hidden = true;
@@ -182,7 +125,6 @@
     welcome.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('keydown', e => {
       if (welcome.hidden) return;
-      if (e.key === 'Escape') { e.preventDefault(); skipWelcome(); return; }
       if (!['ArrowRight', 'End', 'PageDown', ' '].includes(e.key)) return;
       e.preventDefault();
       if (welcomeVideo.paused && !welcomeVideo.ended) welcomeVideo.play().catch(() => {});
@@ -648,7 +590,6 @@
   /* -------------------- Init -------------------- */
   function init() {
     $('#year').textContent = String(new Date().getFullYear());
-    initTheme();
     initTopbar();
     bindContact();
     initFilters();
