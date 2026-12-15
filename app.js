@@ -129,12 +129,30 @@
       e.preventDefault();
       if (welcomeVideo.paused && !welcomeVideo.ended) welcomeVideo.play().catch(() => {});
     });
-    $('#playWelcome').addEventListener('click', async () => {
-      welcomeVideo.muted = false;
-      welcomeVideo.volume = 1;
-      try { await welcomeVideo.play(); soundPrompt.hidden = true; }
-      catch { soundPrompt.querySelector('span').textContent = 'ما تفعل الصوت؛ تحقق من صوت الجهاز والمتصفح.'; }
-    });
+    // Unlock sound on the very first interaction anywhere on the welcome screen.
+    let soundOn = false;
+    async function unlockWelcomeSound() {
+      if (soundOn || welcome.hidden) return;
+      try {
+        welcomeVideo.muted = false;
+        welcomeVideo.volume = 1;
+        if (welcomeVideo.paused) await welcomeVideo.play();
+        soundOn = true;
+        soundPrompt.hidden = true;
+        welcome.classList.add('sound-on');
+        document.removeEventListener('keydown', unlockOnKey, true);
+      } catch {
+        soundPrompt.hidden = false;
+        const label = soundPrompt.querySelector('span');
+        if (label) label.textContent = 'المتصفح رفض تشغيل الصوت — دوس مرة ثانية.';
+      }
+    }
+    function unlockOnKey() { unlockWelcomeSound(); }
+
+    welcome.addEventListener('pointerdown', unlockWelcomeSound);
+    welcome.addEventListener('touchstart', unlockWelcomeSound, { passive: true });
+    document.addEventListener('keydown', unlockOnKey, true);
+    $('#playWelcome').addEventListener('click', unlockWelcomeSound);
 
     (async () => {
       welcomeVideo.muted = true;
