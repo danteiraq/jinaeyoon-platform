@@ -73,7 +73,7 @@
   }
 
   /* -------------------- Welcome -------------------- */
-  const WELCOME_SECONDS = 16;
+  const WELCOME_SECONDS = 12;
   let welcomeDone = false;
   let countdownTimer = null;
   let countdownStarted = false;
@@ -166,6 +166,20 @@
 
   function unlockWelcomeOnKey() { unlockWelcomeSound(); }
 
+  // Silent retry: some browsers (media engagement / installed app) allow sound later.
+  async function retryWelcomeSound() {
+    if (welcome.hidden || welcomeSoundOn) return;
+    const wasMuted = welcomeVideo.muted;
+    welcomeVideo.muted = false;
+    welcomeVideo.volume = 1;
+    try {
+      await welcomeVideo.play();
+      markWelcomeSound();
+    } catch {
+      welcomeVideo.muted = wasMuted;
+    }
+  }
+
   function initWelcome() {
     document.body.classList.add('welcome-active');
 
@@ -204,6 +218,7 @@
     });
 
     tryWelcomePlayback();
+    [500, 1200, 2500].forEach(delay => window.setTimeout(retryWelcomeSound, delay));
   }
 
   /* -------------------- Video loading UI -------------------- */
