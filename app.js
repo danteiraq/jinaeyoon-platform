@@ -73,11 +73,12 @@
   }
 
   /* -------------------- Welcome -------------------- */
-  const WELCOME_SECONDS = 12;
+  const WELCOME_SECONDS = 16;
   let welcomeDone = false;
   let countdownTimer = null;
   let countdownStarted = false;
   let welcomeSafetyTimer = null;
+  let welcomeSoundOn = false;
 
   function enterPlatform(opts) {
     if (welcomeDone) return;
@@ -92,18 +93,78 @@
     if (!opts || !opts.preserveScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function welcomeSeconds() {
+    const d = welcomeVideo.duration;
+    if (!isFinite(d) || d <= 0) return WELCOME_SECONDS;
+    return Math.max(8, Math.min(45, Math.ceil(d)));
+  }
+
   function startCountdown() {
     if (countdownStarted || welcomeDone) return;
     countdownStarted = true;
-    const endAt = Date.now() + WELCOME_SECONDS * 1000;
-    countdownNumber.textContent = String(WELCOME_SECONDS);
+    const total = welcomeSeconds();
+    const endAt = Date.now() + total * 1000;
+    countdownNumber.textContent = String(total);
     countdown.hidden = false;
+    clearInterval(countdownTimer);
+    window.clearTimeout(welcomeSafetyTimer);
+    welcomeSafetyTimer = window.setTimeout(() => enterPlatform(), (total + 8) * 1000);
     countdownTimer = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       countdownNumber.textContent = String(remaining);
       if (remaining === 0) enterPlatform();
     }, 200);
   }
+
+  function markWelcomeSound() {
+    welcomeSoundOn = true;
+    welcome.classList.add('sound-on');
+    soundPrompt.hidden = true;
+    document.removeEventListener('keydown', unlockWelcomeOnKey, true);
+  }
+
+  function welcomeSoundFailed() {
+    soundPrompt.hidden = false;
+    const label = soundPrompt.querySelector('.sound-text');
+    if (label) label.textContent = 'المتصفح منع الصوت — دوس مرة ثانية.';
+  }
+
+  async function tryWelcomePlayback() {
+    welcomeVideo.volume = 1;
+    welcomeVideo.muted = false;
+    try {
+      await welcomeVideo.play();
+      markWelcomeSound();
+      return true;
+    } catch {}
+    welcomeVideo.muted = true;
+    try {
+      await welcomeVideo.play();
+      soundPrompt.hidden = false;
+      return true;
+    } catch {
+      videoError.hidden = false;
+      startCountdown();
+      return false;
+    }
+  }
+
+  async function unlockWelcomeSound() {
+    if (welcome.hidden || welcomeSoundOn) return;
+    try {
+      welcomeVideo.muted = false;
+      welcomeVideo.volume = 1;
+      try { welcomeVideo.currentTime = 0; } catch {}
+      await welcomeVideo.play();
+      markWelcomeSound();
+      countdownStarted = false;
+      startCountdown();
+    } catch {
+      welcomeSoundFailed();
+    }
+  }
+
+  function unlockWelcomeOnKey() { unlockWelcomeSound(); }
 
   function initWelcome() {
     document.body.classList.add('welcome-active');
@@ -112,15 +173,12 @@
     welcomeVideo.addEventListener('loadeddata', startCountdown, { once: true });
     welcomeVideo.addEventListener('ended', () => enterPlatform());
     welcomeVideo.addEventListener('error', () => { videoError.hidden = false; startCountdown(); });
-    setTimeout(startCountdown, 2000);
-    welcomeSafetyTimer = setTimeout(() => enterPlatform(), (WELCOME_SECONDS + 6) * 1000);
+    setTimeout(startCountdown, 2500);
 
     $('#retryWelcome').addEventListener('click', () => {
       videoError.hidden = true;
-      welcomeVideo.currentTime = 0;
       welcomeVideo.load();
-      welcomeVideo.muted = true;
-      welcomeVideo.play().then(() => { soundPrompt.hidden = false; }).catch(() => { videoError.hidden = false; });
+      tryWelcomePlayback();
     });
     welcome.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('keydown', e => {
@@ -129,37 +187,14 @@
       e.preventDefault();
       if (welcomeVideo.paused && !welcomeVideo.ended) welcomeVideo.play().catch(() => {});
     });
-    // Unlock sound on the very first interaction anywhere on the welcome screen.
-    let soundOn = false;
-    async function unlockWelcomeSound() {
-      if (soundOn || welcome.hidden) return;
-      try {
-        welcomeVideo.muted = false;
-        welcomeVideo.volume = 1;
-        if (welcomeVideo.paused) await welcomeVideo.play();
-        soundOn = true;
-        soundPrompt.hidden = true;
-        welcome.classList.add('sound-on');
-        document.removeEventListener('keydown', unlockOnKey, true);
-      } catch {
-        soundPrompt.hidden = false;
-        const label = soundPrompt.querySelector('span');
-        if (label) label.textContent = 'المتصفح رفض تشغيل الصوت — دوس مرة ثانية.';
-      }
-    }
-    function unlockOnKey() { unlockWelcomeSound(); }
 
+    // Sound unlocks on the first tap / click / key anywhere on the welcome screen.
     welcome.addEventListener('pointerdown', unlockWelcomeSound);
     welcome.addEventListener('touchstart', unlockWelcomeSound, { passive: true });
-    document.addEventListener('keydown', unlockOnKey, true);
+    document.addEventListener('keydown', unlockWelcomeOnKey, true);
     $('#playWelcome').addEventListener('click', unlockWelcomeSound);
 
-    (async () => {
-      welcomeVideo.muted = true;
-      welcomeVideo.volume = 1;
-      try { await welcomeVideo.play(); soundPrompt.hidden = false; }
-      catch { videoError.hidden = false; startCountdown(); }
-    })();
+    tryWelcomePlayback();
   }
 
   /* -------------------- Video loading UI -------------------- */
