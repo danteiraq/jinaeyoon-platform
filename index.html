@@ -35,18 +35,17 @@
   <a class="skip-link" href="#mainContent">تخطي إلى المحتوى</a>
 
   <section class="welcome" id="welcome" aria-label="شاشة الترحيب">
-    <video class="welcome-bg" id="welcomeVideo" muted playsinline webkit-playsinline autoplay preload="auto" poster="assets/welcome-blur.jpg" data-src-hd="assets/welcome.mp4?v=10" data-src-lite="assets/welcome-lite.mp4?v=1" tabindex="-1" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback nofullscreen" oncontextmenu="return false;"></video>
+    <video class="welcome-bg" id="welcomeVideo" src="assets/welcome-lite.mp4?v=2" data-src-hd="assets/welcome.mp4?v=10" muted playsinline webkit-playsinline autoplay preload="auto" poster="assets/welcome-blur.jpg" tabindex="-1" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback nofullscreen" oncontextmenu="return false;"></video>
     <script>
-      // Phones get a lighter file so playback never stalls on mobile data.
+      // Phones keep the light file (src is already set above); wide screens swap to HD.
       (function () {
         var v = document.getElementById('welcomeVideo');
         if (!v) return;
-        var light = false;
         try {
-          light = window.matchMedia('(max-width: 900px)').matches ||
+          var light = window.matchMedia('(max-width: 900px)').matches ||
             (navigator.connection && navigator.connection.saveData) || false;
+          if (!light) v.src = v.getAttribute('data-src-hd');
         } catch (e) {}
-        v.src = light ? v.getAttribute('data-src-lite') : v.getAttribute('data-src-hd');
       })();
     </script>
     <div class="welcome-scrim" aria-hidden="true"></div>
@@ -281,6 +280,6 @@
 
   <script src="config.js?v=5"></script>
   <script src="data/courses.js?v=14"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>

@@ -226,6 +226,14 @@
 
     tryWelcomePlayback();
     [600, 1500, 3000].forEach(delay => window.setTimeout(tryUnmuteAuto, delay));
+    // If the browser silently blocked playback, nudge again and show the tap gate.
+    [900, 2200].forEach(delay => window.setTimeout(() => {
+      if (welcomeDone || welcome.hidden) return;
+      if (welcomeVideo.paused) {
+        showSoundGate();
+        welcomeVideo.play().catch(() => {});
+      }
+    }, delay));
   }
 
   /* -------------------- Video loading UI -------------------- */
