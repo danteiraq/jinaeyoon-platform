@@ -519,25 +519,33 @@
     renderCourses();
     updateStats();
 
-    // open specific lesson if requested
+    // open specific lesson if requested, otherwise show list and let user choose
     if (opts && opts.lessonIndex != null) {
       const idx = lectures.findIndex(l => l._index === Number(opts.lessonIndex));
-      if (idx >= 0) selectLecture(idx, false);
+      if (idx >= 0) selectLecture(idx, !!opts.autoplay);
     } else {
-      // auto-select first playable
-      const first = lectures.findIndex(l => !l.comingSoon && l.video);
-      if (first >= 0) {
-        // highlight but don't autoplay
-        $$('.lesson-button', lessonListEl).forEach((b, i) => b.classList.toggle('active', i === first));
-        currentLectureIndex = first;
-        setNowPlaying(course, lectures[first]);
-      }
+      $$('.lesson-button', lessonListEl).forEach(b => b.classList.remove('active'));
+      currentLectureIndex = -1;
+      setNowPlaying(course, null);
+      lessonPlayer.pause();
+      lessonPlayer.removeAttribute('src');
+      lessonPlayer.load();
+      playerWrap.classList.remove('playing');
+      placeholder.hidden = false;
+      $('#playerPlaceholderTitle').textContent = 'اختر محاضرة من القائمة';
+      $('#playerPlaceholderText').textContent = lectures.some(l => !l.comingSoon && l.video) ? 'اضغط على المحاضرة من القائمة حتى تشتغل هنا.' : 'لا توجد محاضرات متاحة حالياً لهذه المادة.';
+      pdfLink.hidden = true;
+      markBtn.disabled = true;
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
     }
 
     if (opts && opts.pushHash) setCourseHash(course.id, null, true);
-    // scroll into view accounting for sticky header
+    // scroll to lesson list (especially on mobile) so user can pick
     requestAnimationFrame(() => {
-      const top = viewer.getBoundingClientRect().top + window.scrollY - (topbar.offsetHeight + 16);
+      const isMobile = window.matchMedia('(max-width: 980px)').matches;
+      const target = isMobile ? (document.querySelector('.lesson-list-wrap') || viewer) : viewer;
+      const top = target.getBoundingClientRect().top + window.scrollY - (topbar.offsetHeight + 16);
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     });
   }
