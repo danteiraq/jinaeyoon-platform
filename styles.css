@@ -298,6 +298,14 @@ input:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; }
 }
 .countdown-pill strong { color: #FBBF24; font-size: 20px; min-width: 16px; text-align: center; font-family: 'Almarai', sans-serif; }
 .countdown-dot { width: 8px; height: 8px; border-radius: 50%; background: #FBBF24; box-shadow: 0 0 0 6px rgba(251,191,36,.14); animation: pulse 1.6s infinite; }
+
+.welcome-credit {
+  margin: 18px auto 0; max-width: 620px;
+  color: #C8D3E0; font-size: 13.5px; line-height: 1.8;
+  text-shadow: 0 2px 12px rgba(0,0,0,.65);
+}
+.welcome-credit strong { color: #FBBF24; font-weight: 800; }
+.welcome-credit .credit-alias { color: #E7EDF4; }
 @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(251,191,36,.32)} 70%{box-shadow:0 0 0 10px rgba(251,191,36,0)} 100%{box-shadow:0 0 0 0 rgba(251,191,36,0)} }
 .welcome-foot {
   position: absolute; left: 0; right: 0; bottom: 20px; z-index: 3;
