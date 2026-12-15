@@ -403,9 +403,11 @@
     nextBtn.disabled = pos === -1 || pos >= playable.length - 1;
     prevBtn.onclick = () => { if (pos > 0) selectLecture(playable[pos - 1].i, true); };
     nextBtn.onclick = () => { if (pos >= 0 && pos < playable.length - 1) selectLecture(playable[pos + 1].i, true); };
-    markBtn.disabled = !(lesson && !lesson.comingSoon && lesson.video);
-    markBtn.classList.toggle('is-done', !!(lesson && isWatched(course.id, lesson._index)));
-    markBtn.innerHTML = isWatched(course.id, lesson._index)
+    const canWatch = !!(lesson && !lesson.comingSoon && lesson.video);
+    markBtn.disabled = !canWatch;
+    const done = canWatch && isWatched(course.id, lesson._index);
+    markBtn.classList.toggle('is-done', !!done);
+    markBtn.innerHTML = done
       ? '<span aria-hidden="true">✓</span> تمت المشاهدة'
       : '<span aria-hidden="true">○</span> علّم كمشاهدة';
   }
