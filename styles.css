@@ -329,7 +329,7 @@ input:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; }
 .sound-button:hover { transform: translateY(-2px); background: linear-gradient(180deg, rgba(251,191,36,.44), rgba(245,158,11,.30)); }
 .sound-button:active { transform: translateY(0) scale(.98); }
 .sound-button:focus-visible { outline: 3px solid #FBBF24; outline-offset: 4px; }
-.sound-icon { font-size: 22px; line-height: 1; animation: sound-wave 1.5s ease-in-out infinite; }
+.sound-icon { font-size: 22px; line-height: 1; color: #22C55E; animation: sound-wave 1.5s ease-in-out infinite; }
 @keyframes sound-hint { 0%, 100% { box-shadow: 0 10px 34px rgba(245,158,11,.20); } 50% { box-shadow: 0 10px 44px rgba(245,158,11,.48); } }
 @keyframes sound-wave { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.15); opacity: 1; } }
 .welcome.sound-on .sound-button { display: none; }
