@@ -96,7 +96,8 @@
   function welcomeSeconds() {
     const d = welcomeVideo.duration;
     if (!isFinite(d) || d <= 0) return WELCOME_SECONDS;
-    return Math.max(8, Math.min(45, Math.ceil(d)));
+    // round, so a 12.01s clip shows 12 — never 13
+    return Math.max(8, Math.min(45, Math.round(d)));
   }
 
   function startCountdown() {
