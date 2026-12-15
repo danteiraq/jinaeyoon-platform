@@ -79,6 +79,7 @@
   let countdownStarted = false;
   let welcomeSafetyTimer = null;
   let welcomeSoundOn = false;
+  let unlockingSound = false;
 
   function enterPlatform(opts) {
     if (welcomeDone) return;
@@ -144,24 +145,27 @@
       soundPrompt.hidden = false;
       return true;
     } catch {
-      videoError.hidden = false;
+      // Autoplay blocked entirely (e.g. low-power mode): keep the poster and continue.
       startCountdown();
       return false;
     }
   }
 
   async function unlockWelcomeSound() {
-    if (welcome.hidden || welcomeSoundOn) return;
+    if (welcome.hidden || welcomeSoundOn || unlockingSound) return;
+    unlockingSound = true;
+    const restart = welcomeVideo.paused || welcomeVideo.currentTime < 0.35;
     try {
       welcomeVideo.muted = false;
       welcomeVideo.volume = 1;
-      try { welcomeVideo.currentTime = 0; } catch {}
+      if (restart) { try { welcomeVideo.currentTime = 0; } catch {} }
       await welcomeVideo.play();
       markWelcomeSound();
-      countdownStarted = false;
-      startCountdown();
+      if (restart) { countdownStarted = false; startCountdown(); }
     } catch {
       welcomeSoundFailed();
+    } finally {
+      unlockingSound = false;
     }
   }
 
@@ -205,9 +209,7 @@
 
     // Sound unlocks on the first tap / click / key anywhere on the welcome screen.
     welcome.addEventListener('pointerdown', unlockWelcomeSound);
-    welcome.addEventListener('pointerup', unlockWelcomeSound);
     welcome.addEventListener('touchstart', unlockWelcomeSound, { passive: true });
-    welcome.addEventListener('click', unlockWelcomeSound);
     document.addEventListener('keydown', unlockWelcomeOnKey, true);
     soundPrompt.addEventListener('click', unlockWelcomeSound);
     // If the browser later allows audio (tab refocus, PWA window), grab the chance.
@@ -216,6 +218,11 @@
     });
     window.addEventListener('focus', () => {
       if (!welcome.hidden) unlockWelcomeSound();
+    });
+    // Mobile browsers pause the video when the app goes to the background: resume it.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || welcome.hidden) return;
+      if (welcomeVideo.paused && !welcomeDone) welcomeVideo.play().catch(() => {});
     });
 
     tryWelcomePlayback();
