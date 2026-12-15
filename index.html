@@ -29,35 +29,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">تخطي إلى المحتوى</a>
 
   <section class="welcome" id="welcome" aria-label="شاشة الترحيب">
-    <div class="welcome-glow glow-one" aria-hidden="true"></div>
-    <div class="welcome-glow glow-two" aria-hidden="true"></div>
-    <div class="welcome-brand"><span class="brand-mark" aria-hidden="true">ج</span><span>جنائيون</span></div>
-    <div class="welcome-content">
-      <p class="eyebrow">منصة المحاضرات التعليمية</p>
-      <p class="welcome-title">أهلاً بيكم<br><span>بمنصة جنائيون</span></p>
-      <p class="welcome-copy">مكانك لمتابعة محاضرات الكورس الأول مرتبة حسب المادة، مع وصول سريع ومشاهدة واضحة من أي جهاز.</p>
-      <div class="welcome-benefits">
-        <span><span class="benefit-icon" aria-hidden="true">▣</span> محاضرات مرتبة حسب المادة</span>
-        <span><span class="benefit-icon" aria-hidden="true">◷</span> وصول سريع للمحاضرة</span>
-        <span><span class="benefit-icon" aria-hidden="true">◎</span> تجربة مشاهدة واضحة</span>
+    <video class="welcome-bg" id="welcomeVideo" playsinline muted autoplay preload="auto" tabindex="-1" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback nofullscreen" oncontextmenu="return false;">
+      <source src="assets/welcome.mp4?v=6" type="video/mp4">
+    </video>
+    <div class="welcome-scrim" aria-hidden="true"></div>
+    <div class="welcome-inner">
+      <div class="welcome-brand"><span class="brand-mark" aria-hidden="true">ج</span><span>جنائيون</span></div>
+      <div class="welcome-content">
+        <p class="eyebrow">منصة المحاضرات التعليمية</p>
+        <p class="welcome-title">أهلاً بيكم<br><span>بمنصة جنائيون</span></p>
+        <p class="welcome-copy">مكانك لمتابعة محاضرات الكورس الأول مرتبة حسب المادة، مع وصول سريع ومشاهدة واضحة من أي جهاز.</p>
+        <div class="welcome-benefits">
+          <span><span class="benefit-icon" aria-hidden="true">▣</span> محاضرات مرتبة حسب المادة</span>
+          <span><span class="benefit-icon" aria-hidden="true">◷</span> وصول سريع للمحاضرة</span>
+          <span><span class="benefit-icon" aria-hidden="true">◎</span> تجربة مشاهدة واضحة</span>
+        </div>
+        <div class="countdown-pill" id="countdown" aria-live="polite"><span class="countdown-dot" aria-hidden="true"></span>تدخل للمنصة خلال <strong id="countdownNumber">12</strong> ث</div>
       </div>
-      <div class="countdown-pill" id="countdown" aria-live="polite"><span class="countdown-dot" aria-hidden="true"></span>تدخل للمنصة خلال <strong id="countdownNumber">12</strong> ث</div>
     </div>
-    <div class="welcome-media-shell">
-      <div class="welcome-media">
-        <video id="welcomeVideo" playsinline muted autoplay preload="auto" tabindex="-1" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback nofullscreen" oncontextmenu="return false;">
-          <source src="assets/welcome.mp4?v=5" type="video/mp4">
-        </video>
-      </div>
-      <div class="welcome-meta" aria-hidden="true"><span>مختبر الجنائيون</span><span class="meta-dots"><i></i><i></i><i></i></span><span>فيديو ترحيبي</span></div>
+    <div class="welcome-foot">
       <p class="sound-prompt" id="soundPrompt" hidden><span>الفيديو يشتغل بدون صوت.</span><button class="sound-button" id="playWelcome" type="button">تشغيل الصوت</button></p>
-      <p class="video-progress" id="welcomeProgressWrap" hidden>جاري تحميل الفيديو <span id="welcomeProgress">0%</span></p>
       <p class="video-error" id="videoError" hidden>تعذر تشغيل فيديو الترحيب. <button class="retry-link" id="retryWelcome" type="button">أعد المحاولة</button></p>
     </div>
   </section>
