@@ -97,7 +97,6 @@
   function welcomeSeconds() {
     const d = welcomeVideo.duration;
     if (!isFinite(d) || d <= 0) return WELCOME_SECONDS;
-    // round, so a 12.01s clip shows 12 — never 13
     return Math.max(8, Math.min(45, Math.round(d)));
   }
 
@@ -110,12 +109,19 @@
     countdown.hidden = false;
     clearInterval(countdownTimer);
     window.clearTimeout(welcomeSafetyTimer);
-    welcomeSafetyTimer = window.setTimeout(() => enterPlatform(), (total + 8) * 1000);
+    welcomeSafetyTimer = window.setTimeout(() => enterPlatform(), (total + 10) * 1000);
     countdownTimer = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       countdownNumber.textContent = String(remaining);
       if (remaining === 0) enterPlatform();
     }, 200);
+  }
+
+  function restartCountdown() {
+    clearInterval(countdownTimer);
+    window.clearTimeout(welcomeSafetyTimer);
+    countdownStarted = false;
+    startCountdown();
   }
 
   function markWelcomeSound() {
@@ -125,43 +131,61 @@
     document.removeEventListener('keydown', unlockWelcomeOnKey, true);
   }
 
-  function welcomeSoundFailed() {
+  function showSoundGate() {
+    if (welcomeSoundOn || welcomeDone) return;
     soundPrompt.hidden = false;
+  }
+
+  function welcomeSoundFailed() {
+    showSoundGate();
     const label = soundPrompt.querySelector('.sound-text');
     if (label) label.textContent = 'المتصفح منع الصوت — دوس مرة ثانية.';
   }
 
+  // 1) Always start MUTED: allowed on every phone (iOS + Android + in-app browsers).
   async function tryWelcomePlayback() {
+    welcomeVideo.volume = 1;
+    welcomeVideo.muted = true;
+    try {
+      await welcomeVideo.play();
+    } catch {
+      // Autoplay fully blocked (low-power mode / in-app browser): one tap starts it.
+      showSoundGate();
+      startCountdown();
+      return false;
+    }
+    // 2) Then try to switch sound on without a gesture.
+    tryUnmuteAuto();
+    return true;
+  }
+
+  // Sound without a tap: works on desktop and on Android after first visit.
+  async function tryUnmuteAuto() {
+    if (welcomeDone || welcomeSoundOn || welcome.hidden) return;
     welcomeVideo.volume = 1;
     welcomeVideo.muted = false;
     try {
       await welcomeVideo.play();
       markWelcomeSound();
-      return true;
-    } catch {}
-    welcomeVideo.muted = true;
-    try {
-      await welcomeVideo.play();
-      soundPrompt.hidden = false;
-      return true;
     } catch {
-      // Autoplay blocked entirely (e.g. low-power mode): keep the poster and continue.
-      startCountdown();
-      return false;
+      welcomeVideo.muted = true;
+      if (welcomeVideo.paused) welcomeVideo.play().catch(() => {});
+      showSoundGate();
     }
   }
 
+  // 3) First tap / click / key anywhere: play from the start WITH sound.
   async function unlockWelcomeSound() {
     if (welcome.hidden || welcomeSoundOn || unlockingSound) return;
     unlockingSound = true;
-    const restart = welcomeVideo.paused || welcomeVideo.currentTime < 0.35;
     try {
       welcomeVideo.muted = false;
       welcomeVideo.volume = 1;
-      if (restart) { try { welcomeVideo.currentTime = 0; } catch {} }
+      try { welcomeVideo.currentTime = 0; } catch {}
       await welcomeVideo.play();
       markWelcomeSound();
-      if (restart) { countdownStarted = false; startCountdown(); }
+      soundPrompt.hidden = true;
+      restartCountdown();
     } catch {
       welcomeSoundFailed();
     } finally {
@@ -171,62 +195,37 @@
 
   function unlockWelcomeOnKey() { unlockWelcomeSound(); }
 
-  // Silent retry: some browsers (media engagement / installed app) allow sound later.
-  async function retryWelcomeSound() {
-    if (welcome.hidden || welcomeSoundOn) return;
-    const wasMuted = welcomeVideo.muted;
-    welcomeVideo.muted = false;
-    welcomeVideo.volume = 1;
-    try {
-      await welcomeVideo.play();
-      markWelcomeSound();
-    } catch {
-      welcomeVideo.muted = wasMuted;
-    }
-  }
-
   function initWelcome() {
     document.body.classList.add('welcome-active');
 
     welcomeVideo.addEventListener('playing', startCountdown, { once: true });
     welcomeVideo.addEventListener('loadeddata', startCountdown, { once: true });
     welcomeVideo.addEventListener('ended', () => enterPlatform());
-    welcomeVideo.addEventListener('error', () => { videoError.hidden = false; startCountdown(); });
+    welcomeVideo.addEventListener('error', () => { startCountdown(); });
     setTimeout(startCountdown, 2500);
 
     $('#retryWelcome').addEventListener('click', () => {
       videoError.hidden = true;
-      welcomeVideo.load();
       tryWelcomePlayback();
     });
     welcome.addEventListener('contextmenu', e => e.preventDefault());
-    document.addEventListener('keydown', e => {
-      if (welcome.hidden) return;
-      if (!['ArrowRight', 'End', 'PageDown', ' '].includes(e.key)) return;
-      e.preventDefault();
-      if (welcomeVideo.paused && !welcomeVideo.ended) welcomeVideo.play().catch(() => {});
-    });
 
-    // Sound unlocks on the first tap / click / key anywhere on the welcome screen.
     welcome.addEventListener('pointerdown', unlockWelcomeSound);
-    welcome.addEventListener('touchstart', unlockWelcomeSound, { passive: true });
+    welcome.addEventListener('touchend', unlockWelcomeSound, { passive: true });
+    welcome.addEventListener('click', unlockWelcomeSound);
     document.addEventListener('keydown', unlockWelcomeOnKey, true);
     soundPrompt.addEventListener('click', unlockWelcomeSound);
-    // If the browser later allows audio (tab refocus, PWA window), grab the chance.
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !welcome.hidden) unlockWelcomeSound();
-    });
-    window.addEventListener('focus', () => {
-      if (!welcome.hidden) unlockWelcomeSound();
-    });
-    // Mobile browsers pause the video when the app goes to the background: resume it.
+    // Returning from background / refocus: resume playback and try to unmute again.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || welcome.hidden) return;
+      if (!welcomeSoundOn) tryUnmuteAuto();
       if (welcomeVideo.paused && !welcomeDone) welcomeVideo.play().catch(() => {});
     });
+    window.addEventListener('focus', () => { if (!welcome.hidden) tryUnmuteAuto(); });
+    window.addEventListener('pageshow', () => { if (!welcome.hidden) tryUnmuteAuto(); });
 
     tryWelcomePlayback();
-    [500, 1200, 2500].forEach(delay => window.setTimeout(retryWelcomeSound, delay));
+    [600, 1500, 3000].forEach(delay => window.setTimeout(tryUnmuteAuto, delay));
   }
 
   /* -------------------- Video loading UI -------------------- */
