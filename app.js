@@ -190,9 +190,18 @@
 
     // Sound unlocks on the first tap / click / key anywhere on the welcome screen.
     welcome.addEventListener('pointerdown', unlockWelcomeSound);
+    welcome.addEventListener('pointerup', unlockWelcomeSound);
     welcome.addEventListener('touchstart', unlockWelcomeSound, { passive: true });
+    welcome.addEventListener('click', unlockWelcomeSound);
     document.addEventListener('keydown', unlockWelcomeOnKey, true);
-    $('#playWelcome').addEventListener('click', unlockWelcomeSound);
+    soundPrompt.addEventListener('click', unlockWelcomeSound);
+    // If the browser later allows audio (tab refocus, PWA window), grab the chance.
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !welcome.hidden) unlockWelcomeSound();
+    });
+    window.addEventListener('focus', () => {
+      if (!welcome.hidden) unlockWelcomeSound();
+    });
 
     tryWelcomePlayback();
   }
