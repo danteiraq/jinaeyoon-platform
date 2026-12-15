@@ -102,7 +102,7 @@ window.COURSES = [
     description: 'أساسيات الرياضيات والتحليل',
     lectures: [
       { no: 1, title: 'رياضيات — المحاضرة 1 (الأعداد الحقيقية)', video: 'videos/math/lecture-01.mp4?v=2', duration: '10:44' },
-      { no: 2, title: 'رياضيات — المحاضرة 2 (الدوال)', comingSoon: true }
+      { no: 2, title: 'رياضيات — المحاضرة 2 (الدوال)', video: 'videos/math/lecture-02.mp4?v=1', duration: '7:15' }
     ]
   }
 ];
